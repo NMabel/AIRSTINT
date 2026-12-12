@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if (/[?&]win=1/.test(location.search)) document.documentElement.classList.add('native');</script>
+<title>AIRSTINT</title>
+<link rel="icon" href="brand/app-icon.png">
+<link rel="stylesheet" href="app.css">
+</head><body>
+<div class="stage">
+<div class="app" id="app">
+
+  <header class="titlebar">
+    <div class="brand">
+      <img class="badge" src="brand/app-icon.png" alt="">
+      <img class="wm" src="brand/wordmark-white.svg" alt="AIRSTINT">
+    </div>
+    <div class="tb-mid">
+      <button class="profile-btn" id="profileBtn" aria-haspopup="menu" aria-expanded="false">
+        <span class="k">Profile</span><span class="v" id="profileName">Profile</span>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg>
+      </button>
+    </div>
+    <div class="tb-right">
+      <div class="tele" role="status" aria-label="Status">
+        <span id="tLw"><i class="led go" id="tL" role="img"></i><span class="t-txt">L</span></span>
+        <span id="tRw"><i class="led go" id="tR" role="img"></i><span class="t-txt">R</span></span>
+        <span id="tOutW"><i class="led go" id="tOut" role="img"></i><span class="t-txt" id="tOutTxt">Wheel</span></span>
+        <span id="tGameW"><i class="led go" id="tGame" role="img"></i><span class="t-txt" id="tGameTxt">Game</span></span>
+      </div>
+      <button class="search-btn" id="searchBtn" data-act="palette:open" aria-label="Search actions"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><span class="s-txt">Search</span><kbd>Ctrl K</kbd></button>
+      <button class="icon-btn" id="demoBtn" aria-label="Preview: try pretend states, nothing real changes" title="Preview: try pretend states, nothing real changes"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h4M9 3v5L4.5 15.5A1.6 1.6 0 0 0 5.9 18h8.2a1.6 1.6 0 0 0 1.4-2.5L11 8V3"/><path d="M6.5 12.5h7"/></svg><span class="d-txt">Preview</span><span class="d-badge" aria-hidden="true">ON</span></button>
+      <div class="winctl" id="winctl">
+        <button data-win="min" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2 6h8"/></svg></button>
+        <button data-win="max" aria-label="Maximize" title="Maximize"><svg class="i-max" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg><svg class="i-res" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="2" y="3.8" width="6.2" height="6.2" rx="1"/><path d="M4 3.8V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-.8"/></svg></button>
+        <button data-win="close" class="x" aria-label="Close" title="Close"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="Pages">
+    <span class="ind" id="navInd" aria-hidden="true"></span>
+    <a href="#drive" data-p="drive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.5 10.5l6.5 1M20.5 10.5l-6.5 1M12 14.4V21"/></svg>Drive</a>
+    <a href="#wheel" data-p="wheel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>Wheel</a>
+    <a href="#feel" data-p="feel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c4 0 5-12 9-12s5 12 9 12"/></svg>Feel</a>
+    <a href="#buttons" data-p="buttons"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="5"/><path d="M7.5 10v4M5.5 12h4"/><circle cx="15.5" cy="11" r=".9" fill="currentColor"/><circle cx="18" cy="13" r=".9" fill="currentColor"/></svg>Controls</a>
+    <a href="#setup" data-p="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="var(--win)"/><circle cx="15" cy="17" r="2.4" fill="var(--win)"/></svg>Settings</a>
+    <a href="#help" data-p="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5"/><circle cx="12" cy="16.6" r=".6" fill="currentColor"/></svg>Help</a>
+    <span class="sp"></span>
+    <div class="foot">
+      <div class="row save" id="saveRow" hidden role="status"><i class="led go" id="saveLed" role="img"></i><span id="saveTxt">Saved</span></div>
+      <button id="setupLink" data-act="welcome_open">Run first-time setup</button>
+      <button class="kofi-link" title="Opens AIRSTINT's Ko-fi page in your browser (asks first)">&#9829; Support on Ko-fi</button>
+    </div>
+  </nav>
+
+  <main class="main" id="main">
+
+    <!-- ================= DRIVE ================= -->
+    <section class="page" data-page="drive" hidden>
+      <div class="hero card" id="hero" data-state="live">
+        <div class="light" aria-hidden="true"><i></i></div>
+        <div>
+          <div class="eyebrow" id="heroEye">Live</div>
+          <h1 id="heroTitle">Holding the wheel</h1>
+          <p id="heroSub">Steering and pedals go to F1 2013 as a racing wheel.</p>
+          <div class="chips" id="heroWhy" hidden></div>
+        </div>
+        <div class="acts">
+          <button class="btn qh" data-help="drive-log" aria-label="Help for this page" title="Help for this page">?</button>
+          <button class="btn danger" id="stopBtn" title="Stop the controls; the wheel goes away a few seconds later"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="1.5"/></svg><span>Stop</span></button>
+          <span class="acts-sep" id="actsSep" aria-hidden="true"></span>
+          <button class="btn" id="pauseBtn"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="4" y="3" width="3" height="10" rx="1"/><rect x="9" y="3" width="3" height="10" rx="1"/></svg><span>Pause</span></button>
+          <button class="btn primary big" id="recenterBtn"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>Recenter</button>
+        </div>
+      </div>
+
+      <div class="drive-grid">
+        <div class="card steer">
+          <div class="card-h"><h2>Steering</h2>
+            <div class="chips">
+              <a class="chip" href="#feel" id="chipLock">540° lock</a>
+              <a class="chip" href="#feel" id="chipDz">5% dead zone</a>
+              <a class="chip" href="#feel" id="chipCurve">Soft centre</a>
+            </div>
+          </div>
+          <div class="gauge">
+            <svg class="ring" id="ring" viewBox="0 0 400 400" aria-hidden="true"></svg>
+            <div class="glow"></div>
+            <svg class="wheel" id="gWheel" viewBox="0 0 256 256" aria-hidden="true"><path fill="#F1F3F6" fill-rule="evenodd" d="M128 16 A112 112 0 1 1 127.999 16 Z M44 103 C55 65 88 44 128 44 C168 44 201 65 212 103 C215 113 212 116 202 115 L171 112 C153 110 144 103 128 103 C112 103 103 110 85 112 L54 115 C44 116 41 113 44 103 Z M50 146 C71 142 100 151 109 171 L113 210 Q113 219 103 215 C77 207 53 181 45 157 Q42 149 50 146 Z M206 146 C185 142 156 151 147 171 L143 210 Q143 219 153 215 C179 207 203 181 211 157 Q214 149 206 146 Z"/><path fill="#AEB7C4" d="M122 16.17 Q128 15.83 134 16.17 L134 44.25 Q128 43.75 122 44.25 Z"/></svg>
+            <div class="read"><div class="num" id="angle">0<small>°</small></div><div class="eyebrow" id="angleDir">Centre</div></div>
+          </div>
+        </div>
+
+        <div class="card log" id="logCard">
+          <div class="card-h"><h2>Input log</h2>
+            <div class="log-tools">
+              <div class="seg" id="logWin" style="--n:3" title="How much time the graph shows"><button data-v="10">10 s</button><button data-v="30">30 s</button><button data-v="60">60 s</button></div>
+              <div class="log-hands" title="Draw where your hands are as a dashed line, under what the game gets"><span>Hands</span><button class="sw" role="switch" aria-checked="true" id="logHands" aria-label="Show your hands as a dashed line"></button></div>
+              <button class="btn sm" id="logPause" title="Pause the graph; then drag it to look back">Pause graph</button>
+            </div>
+          </div>
+          <div class="log-legend" id="logLegend">
+            <span class="lg"><i style="background:var(--white)"></i>Steering <b id="lgSteer">0</b></span>
+            <span class="lg"><i style="background:var(--go)"></i>Throttle <b id="lgThr">0</b></span>
+            <span class="lg"><i style="background:var(--stop)"></i>Brake <b id="lgBrk">0</b></span>
+            <span class="lg hands" id="lgHandsWrap"><i class="dash"></i>Hands <b id="lgHands">0</b></span>
+            <span class="lg when" id="lgWhen"></span>
+          </div>
+          <div class="log-plot"><canvas id="logCanvas" aria-label="What the game gets over the last seconds: steering, throttle and brake"></canvas><div class="log-empty" id="logEmpty">Start controls to record the log</div></div>
+        </div>
+      </div>
+
+      <div class="drive-bottom">
+        <div class="card">
+          <div class="card-h"><h2>Quick settings</h2></div>
+          <div class="set"><div class="lab">Grip<small>Hold to steer, or click to grab</small></div><div class="seg w170" data-set="mode"><button data-v="hold">Hold</button><button data-v="toggle">Toggle</button></div></div>
+          <div class="set wide"><div class="lab">Vibration <b class="mval" id="vibVal"></b><small>Game forces through the controllers</small></div><div class="meter" data-meter="vib"></div></div>
+          <div class="set"><div class="lab">Wheel size, position and look</div><button class="btn sm" data-act="nav:wheel" id="openWheel">Open Wheel</button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2 id="monTitle">Game buttons</h2><span class="hint" id="monHint">White: pressed now · outlined: assigned</span></div>
+          <div class="monitor" id="monitor">
+            <div>
+              <div class="btngrid" id="btngrid" aria-label="Game buttons 1 to 32"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ================= WHEEL ================= -->
+    <section class="page" data-page="wheel" hidden>
+      <div class="ph"><div><h1>Wheel</h1><p>The wheel you hold in VR: which model, how big, where it sits.</p></div>
+        <div class="acts"><button class="btn qh" data-help="blender" aria-label="Help for this page" title="Help for this page">?</button><button class="btn" data-act="model_clear" id="useFlat">Use built-in wheel</button><button class="btn primary" data-act="model" id="loadModel"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M2.5 10.5v2a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1v-2"/></svg>Choose model</button></div></div>
+
+      <div class="wheel-top">
+        <div class="card view-card">
+          <div class="model-bar">
+            <div><div class="eyebrow">Your wheel</div><div class="mname" id="mName" style="margin-top:6px">Built-in wheel</div><div class="meta" id="mMeta"></div></div>
+            <div class="row" style="gap:12px" id="followRow"><span class="hint">Turn with hands</span><button class="sw" role="switch" aria-checked="false" id="swFollow" aria-label="Turn the 3D wheel with your hands"></button></div>
+          </div>
+          <div class="viewport" id="viewport">
+            <div class="floor"></div>
+            <div class="flat" id="flatView" hidden><img id="flatImg" alt="Wheel picture"></div>
+            <div class="vp-top">
+              <span class="tag" id="vpTip">Drag to turn · click, then scroll to zoom · click a part</span>
+              <span class="tag" id="vpHover" hidden></span>
+            </div>
+            <div class="vp-bot" id="vpTools">
+              <div class="seg" id="viewSeg" style="--n:4;width:250px;background:rgba(10,11,13,.8)"><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="back">Back</button><button data-v="top">Top</button></div>
+              <div class="row" style="gap:6px"><button class="btn sm" id="playParts">Play parts</button></div>
+            </div>
+            <div class="vp-cta" id="vpCta" hidden><p>Choose a .glb or .obj model to see it in 3D and set up its buttons, dials and RPM lights.</p><button class="btn primary" data-act="model">Choose model</button></div>
+            <div class="loading" id="vpLoading" hidden><span class="spin"></span></div>
+          </div>
+        </div>
+
+        <div class="card parts" id="partsCard">
+          <div class="card-h" style="margin-bottom:0"><h2>Wheel model</h2><div class="seg" id="wtabSeg" style="--n:2;width:210px"><button data-act="wtab:options" data-v="options">Options</button><button data-act="wtab:parts" data-v="parts">Parts</button></div></div>
+          <div id="wOptions" style="display:flex;flex-direction:column;gap:2px">
+            <p class="hint" id="wDetail" style="margin:0 0 6px"></p>
+            <div class="set"><div class="lab">Show my model<small>Off draws the built-in wheel</small></div><button class="sw" role="switch" aria-checked="false" data-tog="model_on" aria-label="Show my model"></button></div>
+            <div class="set"><div class="lab">3D in the headset<small>A solid 3D wheel in the headset (beta)</small></div><button class="sw" role="switch" aria-checked="false" data-tog="wheel_3d" aria-label="3D wheel in the headset"></button></div>
+            <div class="set"><div class="lab">Flip<small>Turn the model back to front</small></div><button class="sw" role="switch" aria-checked="false" data-tog="model_flip" aria-label="Flip the model"></button></div>
+            <div class="set"><div class="lab">Steering axis<small>Which way the model turns</small></div><div class="seg" data-set="model_axis" id="axisSeg" style="--n:4;width:210px"><button data-v="auto">Auto</button><button data-v="x">X</button><button data-v="y">Y</button><button data-v="z">Z</button></div></div>
+            <div class="set"><div class="lab">Spin<small>Turns the model about its steering axis</small></div><div class="stp" data-inc="model_roll" data-unit="°"></div></div>
+            <div class="set"><div class="lab">Shading<small>Lit by a room light, or its plain texture</small></div><div class="seg" data-set="wheel_shading" id="shadeSeg" style="--n:2;width:150px"><button data-v="lit">Lit</button><button data-v="flat">Flat</button></div></div>
+            <div class="revblock" id="revBlock" hidden>
+              <div class="set"><div class="lab">RPM lights<small id="revHint">The row of lights on the wheel</small></div><div class="row" style="gap:8px"><button class="btn sm" id="revTest" title="Run the lights up and down the rev range">Test</button><button class="sw" role="switch" aria-checked="true" data-tog="rev_lights" aria-label="Show the RPM lights"></button></div></div>
+              <div class="revpair"><div class="rp"><div class="lab">Glow<small>How strongly they glow</small></div><div class="stp" data-inc="rev_glow" data-unit="%"></div></div><div class="rp"><div class="lab">Glow spread<small>The halo around a lit light</small></div><div class="stp" data-inc="rev_bloom" data-unit="%"></div></div></div>
+              <div class="set" id="revRow"><div class="lab">Follow engine RPM<small>The RPM lights follow the engine when a game sends it</small></div><button class="sw" role="switch" aria-checked="false" data-tog="game_rev" aria-label="Follow engine RPM"></button></div>
+            </div>
+            <div class="revhelp" id="revHelp" hidden>
+              <div class="eyebrow">RPM lights</div>
+              <b>This model has no RPM lights I can find.</b>
+              <p class="hint" id="revNear" hidden></p>
+              <details>
+                <summary>How to add them in Blender</summary>
+                <div class="rhbody">
+                <ol>
+                  <li>Make each light its own <b>object</b>: a small mesh (a flat disc or a rounded square) sitting in the row where the light is.</li>
+                  <li>Name the <b>object</b> (the orange name in the Outliner, not the mesh data) with the rule below, numbered from the light that comes on first to the last: <code>Rev LED 01</code>, <code>Rev LED 02</code> ...</li>
+                  <li>Give each a material whose <b>Base Color</b> is the colour it should light up in (green, then yellow, then red is the usual).</li>
+                  <li>Export as <b>glTF Binary (.glb)</b> with +Y Up, then choose the file again here.</li>
+                </ol>
+                <p class="hint">The rule: <b>Rev</b>, <b>RPM</b> or <b>Shift</b> + <b>LED</b>, <b>Light</b> or <b>Lamp</b> + its number. These all work: <code>Rev LED 03</code>, <code>RPM_Light_3</code>, <code>Shift LED 1</code>, <code>rpm led05</code>. Upper or lower case, spaces, <code>_</code> and <code>.</code> are all fine.</p>
+                <p class="hint">Do it all at once: <code>tools/blender/make_rev_leds.py</code> in the AIRSTINT folder adds a numbered row for you to move into place.</p>
+                </div>
+              </details>
+            </div>
+            <div class="mapsum" id="mapSum" hidden></div>
+          </div>
+          <div id="wParts" hidden>
+            <div class="card-h" style="margin:4px 0 8px"><span class="hint" id="partsCount"></span></div>
+            <div class="plist" id="plist"></div>
+            <div class="pdetail" id="pdetail"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wheel-bottom">
+        <div class="card">
+          <div class="card-h"><h2>Size</h2><span class="hint" id="sizeHint">Width of the rim</span></div>
+          <div class="row" style="justify-content:space-between;align-items:flex-end;flex-wrap:wrap">
+            <div class="stp" data-inc="wheel_width" data-unit="cm" id="sizeStp"></div>
+            <div class="stp" data-inc="model_scale" data-unit="%" id="scaleStp" hidden></div>
+          </div>
+          <div class="presets" id="presets">
+            <button class="preset" data-act="set:wheel_width:0.28" data-size="28"><b>Formula</b><span>28 cm</span></button>
+            <button class="preset" data-act="set:wheel_width:0.32" data-size="32"><b>GT</b><span>32 cm</span></button>
+            <button class="preset" data-act="set:wheel_width:0.37" data-size="37"><b>Road</b><span>37 cm</span></button>
+            <button class="preset" data-act="set:wheel_width:0.45" data-size="45"><b>Truck</b><span>45 cm</span></button>
+          </div>
+          <p class="hint" id="presetNote" style="margin:10px 0 0"></p>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Position</h2><div class="row" style="gap:8px"><div class="seg" id="stepSeg" style="width:120px"><button data-act="ustep:1" data-v="1">1 cm</button><button data-act="ustep:5" data-v="5">5 cm</button></div><button class="btn sm" data-act="reset:position" aria-label="Reset position">Reset</button></div></div>
+          <div class="set"><div class="lab">Side<small>Left and right</small></div><div class="stp"><button class="mb" data-move="x:-1" aria-label="Left">&minus;</button><output id="rx">0<small>cm</small></output><button class="mb" data-move="x:1" aria-label="Right">+</button></div></div>
+          <div class="set"><div class="lab">Height<small>Down and up</small></div><div class="stp"><button class="mb" data-move="y:-1" aria-label="Down">&minus;</button><output id="ry">0<small>cm</small></output><button class="mb" data-move="y:1" aria-label="Up">+</button></div></div>
+          <div class="set"><div class="lab">Reach<small>Farther and closer to you</small></div><div class="stp"><button class="mb" data-move="z:-1" aria-label="Farther">&minus;</button><output id="rz">0<small>cm</small></output><button class="mb" data-move="z:1" aria-label="Closer">+</button></div></div>
+          <div class="set"><div class="lab">Distance in front<small>From your eyes, when you press Recenter</small></div><div class="stp" data-inc="spawn_distance" data-unit="cm"></div></div>
+          <div class="set"><div class="lab">Drop below eyes<small>From your eyes, when you press Recenter</small></div><div class="stp" data-inc="spawn_drop" data-unit="cm"></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Angle and look</h2></div>
+          <div class="set"><div class="lab">Tilt<small id="tiltHint">0° is upright</small></div><div class="stp" data-inc="tilt" data-unit="°"></div></div>
+          <div class="set"><div class="lab">Turn<small id="yawHint">0° faces straight ahead</small></div><div class="stp" data-inc="yaw" data-unit="°"></div></div>
+          <div class="set"><div class="lab">Opacity<small id="opHint"></small></div><div class="stp" data-inc="wheel_opacity" data-unit="%"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FEEL ================= -->
+    <section class="page" data-page="feel" hidden>
+      <div class="ph"><div><h1>Feel</h1><p>How your hands turn into steering, and how strongly the game pushes back. Try changes while you drive.</p></div>
+        <div class="acts"><button class="btn qh" data-help="feel" aria-label="Help for this page" title="Help for this page">?</button></div></div>
+      <div class="feel-grid">
+        <div class="card">
+          <div class="card-h"><h2>Response</h2><span class="hint" id="cmpHint">Dashed: before your last change</span></div>
+          <div class="curve-wrap curve">
+            <div class="curve-tools" id="curveTools" hidden><button id="curveUndo" title="Undo the last change to the curve" aria-label="Undo the last curve change"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3L2.5 6.5 6 10"/><path d="M3 6.5h6.5a3.5 3.5 0 0 1 0 7H6"/></svg></button><button id="curveReset" title="Reset the curve to a straight line" aria-label="Reset the curve"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 8a5.5 5.5 0 1 1-1.8-4.1"/><path d="M13.5 2.5v3h-3"/></svg></button></div>
+            <svg viewBox="0 0 520 350" id="curve" role="img" aria-label="Response curve: hand angle across, game steering up">
+              <path class="grid" id="gridPath" d="M40 20H480M40 95H480M40 170H480M40 245H480M40 320H480M40 20V320M150 20V320M260 20V320M370 20V320M480 20V320"/>
+              <rect class="dz" id="dzRect" x="250" y="20" width="20" height="300"/>
+              <path class="axis" id="axisPath" d="M260 20V320M40 170H480"/>
+              <path class="saved" id="savedPath" d="" style="opacity:0"/>
+              <path class="now" id="nowPath" d=""/>
+              <circle id="dotRing" r="16" fill="none" stroke="#F1F3F6" stroke-opacity=".28" stroke-width="2"/>
+              <g id="gizmos"></g>
+              <circle id="dot" r="8" fill="#F1F3F6"/>
+              <text id="tLeft" x="40" y="342">FULL LEFT</text><text id="tRight" x="480" y="342" text-anchor="end">FULL RIGHT</text><text id="fGame" x="268" y="36">GAME</text><text id="tHands" x="260" y="342" text-anchor="middle">HANDS</text>
+            </svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Steering and pedals</h2></div>
+          <div class="set" style="border-top:0;padding-top:0"><div class="lab">Curve<small id="curveHint">How fast the wheel responds near the centre</small></div><div class="seg" data-set="steer_curve" style="--n:4;width:370px"><button data-v="linear">Linear</button><button data-v="soft">Soft centre</button><button data-v="sharp">Sharp</button><button data-v="custom">Custom</button></div></div>
+          <div class="set"><div class="lab">Steering range<small>Lock to lock, as games show it. Set the same in the game.</small></div><div class="stp" data-inc="steering_range" data-unit="°" data-mul="2"></div></div>
+          <div class="set" style="border-top:0;padding-top:0"><span></span><div class="range-presets" id="rangePresets"><button class="chip" data-act="set:steering_range:135" data-lock="270">270</button><button class="chip" data-act="set:steering_range:180" data-lock="360">360</button><button class="chip" data-act="set:steering_range:270" data-lock="540">540</button><button class="chip" data-act="set:steering_range:450" data-lock="900">900</button></div></div>
+          <div class="set"><div class="lab">Wheel follows your hands<small>The wheel you see turns exactly with your hands. The game still gets the curve.</small></div><button class="sw" role="switch" aria-checked="true" data-tog="visual_linear" aria-label="The wheel you see follows your hands"></button></div>
+          <div class="set wide"><div class="lab">Centre dead zone<small>Small moves near the centre do nothing</small></div><div class="meter" data-meter="dead"></div></div>
+          <div class="set wide" data-en="smoothing"><div class="lab">Hand smoothing<small id="smoothHint">Calms shaky hands, adds a little delay</small></div><div class="meter" data-meter="smooth"></div></div>
+          <div class="set"><div class="lab">Swap pedals<small id="swapTxt">Right trigger is throttle, left is brake</small></div><button class="sw" role="switch" aria-checked="false" data-tog="swap_pedals" aria-label="Swap pedals"></button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Game forces</h2><div class="seg" data-set="wheel_dynamics" style="--n:2;width:150px"><button data-v="0">Off</button><button data-v="1">On</button></div></div>
+          <div class="set" data-en="held_response"><div class="lab">While you hold the wheel<small id="heldHint">The wheel follows your hands.</small></div><div class="seg" data-set="held_response" style="--n:2;width:230px"><button data-v="Direct hands">Direct</button><button data-v="Game resistance">Resistance</button></div></div>
+          <div class="set wide" data-en="wheel_inertia"><div class="lab">Weight<small>How heavy it feels; Game resistance only</small></div><div class="meter" data-meter="weight"></div></div>
+          <div class="set wide" data-en="resistance_strength"><div class="lab">Resistance<small>How hard the game pushes back</small></div><div class="meter" data-meter="resist"></div></div>
+          <div class="set wide"><div class="lab">Vibration<small>Game forces through the controllers</small></div><div class="meter" data-meter="vib"></div></div>
+          <div class="set" data-en="wheel_damping"><div class="lab">Return to centre<small>How quickly the wheel settles when you let go</small></div><div class="stp" data-inc="wheel_damping" data-unit=""></div></div>
+          <div class="set" data-en="reverse_force"><div class="lab">Force direction<small>For games that push the wrong way</small></div><div class="seg" data-set="reverse_force" style="--n:2;width:190px"><button data-v="0">Normal</button><button data-v="1">Reversed</button></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CONTROLS ================= -->
+    <section class="page" data-page="buttons" hidden>
+      <div class="ph"><div><h1>Controls</h1><p>What each wheel control is pressed by, and how sensitive the controllers are.</p></div>
+        <div class="acts"><button class="btn qh" data-help="binding" aria-label="Help for this page" title="Help for this page">?</button><div class="seg ctl-tabs" id="ctlTabs" style="--n:4"></div><button class="btn" data-act="ess:start" id="essBtn" title="A short guided setup: pedals, gears, menu buttons and D-pad">Essentials</button><button class="btn" id="profChip" title="Profile: switch, new, default, start over, shift, manage">Profile ▾</button></div></div>
+
+      <div class="capture" id="aCapture" role="status" aria-live="polite">
+        <i class="led" id="aCapLed"></i>
+        <div class="cap-text"><b id="aCapMain">Pick a wheel control, then press its input on the controller</b><span id="aCapSub"></span><span class="cap-warn" id="aCapWarn" hidden><i class="led warn"></i><em>Not active · SteamVR still uses the older binding</em><button class="btn sm" data-act="bindings">Open SteamVR bindings</button></span></div>
+        <div class="cap-acts"><span class="hint" id="aGuideN"></span>
+          <button class="btn sm" id="aGuideBack" data-act="asg:guide:back" hidden>Back</button>
+          <button class="btn sm" id="aGuideSkip" data-act="asg:guide:skip" hidden>Skip</button>
+          <button class="btn sm" id="aGuideStop" data-act="asg:guide:stop" hidden>Stop</button>
+          <button class="btn sm primary" id="aGuideStart" data-act="asg:guide:start" title="Walk through every wheel control that has no input yet, one after the other">Bind everything</button></div>
+      </div>
+      <div id="ctl-assign">
+        <div class="assign-grid">
+          <div class="card diagram">
+            <div class="card-h"><h2>1 · Pick on the wheel</h2><div class="seg a-layer" id="aLayer" style="--n:2"><button data-act="asg:layer:0" data-v="0">Normal</button><button data-act="asg:layer:1" data-v="1">Shifted</button></div></div>
+            <div class="wheel-pick" id="aPick"></div>
+            <div class="viewport a3d" id="aView" hidden>
+              <div class="vp-top"><span class="tag" id="aTip">Drag to turn · click a control</span><button class="btn sm" id="aFront" title="Turn the wheel to face you">Front</button></div>
+              <div class="vp-bot"><div class="seg" id="aLabels" style="--n:3;width:280px;background:rgba(10,11,13,.8)" title="Which controls get a badge"><button data-v="all">All</button><button data-v="open">Unassigned</button><button data-v="off">Off</button></div></div>
+              <div class="loading" id="aLoading" hidden><span class="spin"></span></div>
+            </div>
+            <div class="eyebrow" style="margin:6px 0 8px">Functions</div>
+            <div class="funcs" id="aFuncs"></div>
+            <details class="extras" id="aExtras" hidden><summary>Extra buttons and hats <small id="aExtrasN"></small></summary>
+              <p class="hint">Windows buttons 13 and up, for the inputs that have no wheel control: a resting grip, a hard squeeze, each finger's curl. Pick one here, then the controller input. Until you do, that input sends nothing. joy.cpl shows buttons 1 to 32.</p>
+              <div class="funcs" id="aExtraList"></div>
+              <p class="hint">Hats: the wheel has two POV hats. Hat 1 is also what the wheel's own D-pad sends. Give a trackpad's four directions to H1 or H2 (H1 up, H1 down...) to use it as a hat.</p>
+              <div class="funcs" id="aHatList"></div></details>
+          </div>
+          <div class="card diagram">
+            <div class="card-h"><h2>2 · Pick on the controllers</h2></div>
+            <div class="ctl-pair">
+              <div><div class="eyebrow ctl-name">Left hand</div><div class="ctl-box" id="aCtlBoxL"></div></div>
+              <div><div class="eyebrow ctl-name">Right hand</div><div class="ctl-box" id="aCtlBoxR"></div></div>
+            </div>
+            <div class="ctl-foot"><p class="hint" style="margin:0">Trigger pull and grip squeeze are fixed. A stick is either directions or analog axes.</p><div class="eyebrow" id="aLive"></div></div>
+          </div>
+          <aside class="dock" id="aDock">
+          <button class="dock-x" id="dockX" aria-label="Close this panel" title="Close (Esc)">×</button>
+          <div class="card dock-empty-card" id="aDockEmpty" hidden><div class="card-h"><h2>Nothing selected yet</h2></div><p class="hint">Pick a wheel control, then press its input on the controller.</p></div>
+          <div class="card" id="aTune">
+            <div class="card-h"><h2 id="aTuneTitle">3 · Tune the input</h2></div>
+            <div id="aTuneBody"></div>
+            <div class="bound-sum"><div class="eyebrow" id="aBoundTitle">Bound on Normal</div><div id="aBound"></div></div>
+          </div>
+          <div class="card drawer" id="aDrawer"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="ctl-touch" class="card sens" hidden></div>
+      <div id="ctl-fingers" hidden></div>
+      <div id="ctl-hold" hidden></div>
+      <div id="ctl-list" hidden></div>
+      <div id="ctl-profiles" hidden></div>
+      <div id="ctl-ess" class="ess" hidden></div>
+    </section>
+
+    <!-- ================= HELP ================= -->
+    <section class="page" data-page="help" hidden>
+      <div class="ph"><div><h1>Help</h1><p>How things work, with pictures.</p></div>
+        <div class="acts"><label class="help-search"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg><input id="helpSearch" type="search" placeholder="Search help" aria-label="Search help" autocomplete="off" spellcheck="false"></label></div></div>
+      <div class="help-grid">
+        <nav class="card help-list" id="helpList" aria-label="Help topics"></nav>
+        <div class="card help-read"><article id="helpBody"></article></div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="page" data-page="setup" hidden>
+      <div class="ph"><div><h1>Settings</h1><p>Game output, SteamVR, performance and display.</p></div><div class="acts"><button class="btn qh" data-help="start" aria-label="Help for this page" title="Help for this page">?</button></div></div>
+      <div class="opt-grid">
+        <div class="card">
+          <div class="card-h"><h2>Run state</h2><button class="btn sm ghost" data-act="nav:drive">Open Drive</button></div>
+          <div class="row" style="gap:12px"><i class="led" id="runLed"></i><span class="num" style="font-size:30px" id="runTxt">Stopped</span></div>
+          <p class="hint" id="runHint" style="margin:12px 0 0"></p>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Wheel service</h2><span class="hint">The virtual wheel Windows and games see</span></div>
+          <div class="row" style="justify-content:space-between;gap:12px;flex-wrap:wrap"><div class="row" style="gap:12px"><i class="led" id="svcLed"></i><span class="num" style="font-size:26px" id="svcTxt">Checking</span></div>
+            <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" id="svcStart" data-act="svc:start">Start</button><button class="btn sm" id="svcStop" data-act="svc:stop">Stop</button><button class="btn sm" id="svcRestart" data-act="svc:restart">Restart</button></div></div>
+          <p class="hint" id="svcNote" style="margin:10px 0 0;min-height:1.4em"></p>
+          <div class="set"><div class="lab">Start controls when AIRSTINT opens<small>No keyboard or mouse needed to get going</small></div><button class="sw" role="switch" aria-checked="true" id="svcAuto" data-act="svc:auto" aria-label="Start controls when AIRSTINT opens"></button></div>
+          <div class="set"><div class="lab">Also stop the wheel service when AIRSTINT closes<small>Leave off (recommended): the service removes the wheel by itself a few seconds after AIRSTINT ends, even after a crash.</small></div><button class="sw" role="switch" aria-checked="true" id="svcFollow" data-act="svc:follow" aria-label="Stop the wheel service when AIRSTINT closes"></button></div>
+          <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn sm ghost" data-act="svc:allow" title="Windows asks once; after that AIRSTINT starts and stops the service by itself">Allow AIRSTINT to manage it</button></div>
+        </div>
+        <div class="card">
+          <details class="extras adv" id="advBox">
+            <summary>Advanced <small class="flipped-badge" id="flipBadge" hidden>flipped</small></summary>
+            <h3 class="adv-h">Flip axes</h3>
+            <p class="hint">Only if a game or joy.cpl shows an axis reversed. Steering and force direction are on Feel.</p>
+            <div id="flipList"></div>
+          </details>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Game output</h2><span class="hint">Applies the next time controls start</span></div>
+          <div class="seg" id="outSeg" style="--n:4"><button data-act="out:wheel" data-v="wheel">Wheel</button><button data-act="out:pad" data-v="pad">Xbox pad</button><button data-act="out:both" data-v="both">Both</button><button data-act="out:off" data-v="off">None</button></div>
+          <p class="hint" style="margin:12px 0 0">Wheel: a racing wheel for games that support one. Xbox pad: an Xbox controller. Both: the game picks.</p>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>SteamVR</h2><span class="hint">Applies the next time controls start</span></div>
+          <div class="set"><div class="lab">Input<small>Actions unlocks every button on the controllers. Legacy is the fallback for older setups.</small></div><div class="seg" data-set="input_mode" style="--n:2;width:190px"><button data-v="actions">Actions</button><button data-v="legacy">Legacy</button></div></div>
+          <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="check">Check SteamVR</button><button class="btn sm" data-act="bindings" id="bindBtn">Open SteamVR bindings</button><button class="btn sm ghost" data-act="log">Open log</button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Performance</h2><span class="hint">30 Hz saves power</span></div>
+          <div class="set"><div class="lab">Wheel in VR<small>Follows the headset</small></div><div class="seg" data-set="wheel_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
+          <div class="set"><div class="lab">VR panel<small>Follows the headset</small></div><div class="seg" data-set="panel_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
+          <div class="set"><div class="lab">This window<small>Follows the monitor</small></div><div class="seg" data-set="desktop_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Display</h2></div>
+          <div class="set"><div class="lab">Status shapes<small>Triangles and squares as well as colours</small></div><div class="seg" data-set="status_style" style="--n:2;width:170px"><button data-v="colour">Colour</button><button data-v="shape">Shapes</button></div></div>
+          <div class="set"><div class="lab">Text size</div><div class="seg" data-set="desktop_text" style="--n:3;width:230px"><button data-v="normal">Normal</button><button data-v="large">Large</button><button data-v="extra">Extra</button></div></div>
+          <div class="set"><div class="lab">Drive capture<small>How often the Drive page takes a reading. Real-time draws every frame the wheel makes; slower is lighter on the computer</small></div><div class="seg" id="capSeg" style="--n:5;width:380px"><button data-v="0">Real-time</button><button data-v="50">0.05 s</button><button data-v="100">0.1 s</button><button data-v="300">0.3 s</button><button data-v="500">0.5 s</button></div></div>
+          <div class="set"><div class="lab">Input log on Drive<small>Separate: steering has its own lane. Combined: one graph, steering drawn inside the pedals</small></div><div class="seg" id="logLayoutSeg" style="--n:2;width:230px"><button data-v="decoupled">Separate</button><button data-v="coupled">Combined</button></div></div>
+          <div class="set"><div class="lab">Reduce motion<small>Fewer animations in this window</small></div><button class="sw" role="switch" aria-checked="false" id="swCalm" aria-label="Reduce motion"></button></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><h2>Windows controller slots</h2><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="joy">Open Windows game controllers</button><button class="btn sm" id="testerBtn" title="Opens a gamepad tester page in your browser (asks first)">Open gamepad tester</button></div></div>
+          <div class="status-list" id="slotList"></div>
+        </div>
+      </div>
+      <div class="set-foot row"><button class="btn sm kofi-link" title="Opens AIRSTINT's Ko-fi page in your browser (asks first)">&#9829; Support AIRSTINT on Ko-fi</button><span class="hint">AIRSTINT is free and open source (GPL-3.0).</span></div>
+    </section>
+  </main>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+</div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/RoomEnvironment.js"></script>
+<script src="core.js"></script>
+<script src="drive.js"></script>
+<script src="feel.js"></script>
+<script src="viewer.js"></script>
+<script src="wheel.js"></script>
+<script src="controls.js"></script>
+<script src="dialogs.js"></script>
+<script src="settings.js"></script>
+<script src="help.js"></script>
+<script src="window.js"></script>
+<script src="boot.js"></script>
+</body></html>

@@ -1,0 +1,11 @@
+{
+  "source": "AIRSTINT",
+  "applications": [{
+    "app_key": "application.generated.virtualcockpit",
+    "launch_type": "binary",
+    "binary_path_windows": "AIRSTINT.exe",
+    "action_manifest_path": "actions.json",
+    "is_dashboard_overlay": true,
+    "strings": {"en_us": {"name": "AIRSTINT", "description": "A virtual racing wheel you drive with your hands"}}
+  }]
+}

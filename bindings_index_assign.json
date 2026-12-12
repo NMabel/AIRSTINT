@@ -1,0 +1,273 @@
+{
+  "controller_type": "knuckles",
+  "name": "AIRSTINT Index default (assign by wheel)",
+  "description": "Every input reaches AIRSTINT, which decides what each one does. Both thumbstick positions go to AIRSTINT, which sends them as directions or as analog axes.",
+  "bindings": {
+    "/actions/racing": {
+      "haptics": [
+        {
+          "output": "/actions/racing/out/left_haptic",
+          "path": "/user/hand/left/output/haptic"
+        },
+        {
+          "output": "/actions/racing/out/right_haptic",
+          "path": "/user/hand/right/output/haptic"
+        }
+      ],
+      "sources": [
+        {
+          "path": "/user/hand/left/input/grip",
+          "mode": "grab",
+          "parameters": {
+            "force_hold_threshold": "0.02",
+            "force_release_threshold": "0.01"
+          },
+          "inputs": {
+            "grab": {
+              "output": "/actions/racing/in/steer_grab_left"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/trigger",
+          "mode": "trigger",
+          "inputs": {
+            "pull": {
+              "output": "/actions/racing/in/pedal_brake"
+            },
+            "click": {
+              "output": "/actions/racing/in/in_trigger_click"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/grip",
+          "mode": "grab",
+          "parameters": {
+            "force_hold_threshold": "0.02",
+            "force_release_threshold": "0.01"
+          },
+          "inputs": {
+            "grab": {
+              "output": "/actions/racing/in/steer_grab_right"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/trigger",
+          "mode": "trigger",
+          "inputs": {
+            "pull": {
+              "output": "/actions/racing/in/pedal_throttle"
+            },
+            "click": {
+              "output": "/actions/racing/in/in_trigger_click"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/a",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/racing/in/in_a"
+            },
+            "touch": {
+              "output": "/actions/racing/in/in_a_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/b",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/racing/in/in_b"
+            },
+            "touch": {
+              "output": "/actions/racing/in/in_b_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/thumbstick",
+          "mode": "joystick",
+          "inputs": {
+            "position": {
+              "output": "/actions/racing/in/in_stick"
+            },
+            "click": {
+              "output": "/actions/racing/in/in_stick_click"
+            },
+            "touch": {
+              "output": "/actions/racing/in/in_stick_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/trackpad",
+          "mode": "trackpad",
+          "inputs": {
+            "position": {
+              "output": "/actions/racing/in/in_pad"
+            },
+            "touch": {
+              "output": "/actions/racing/in/in_pad_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/trackpad",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/racing/in/in_pad_click"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/a",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/racing/in/in_a"
+            },
+            "touch": {
+              "output": "/actions/racing/in/in_a_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/b",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/racing/in/in_b"
+            },
+            "touch": {
+              "output": "/actions/racing/in/in_b_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/thumbstick",
+          "mode": "joystick",
+          "inputs": {
+            "position": {
+              "output": "/actions/racing/in/in_stick"
+            },
+            "click": {
+              "output": "/actions/racing/in/in_stick_click"
+            },
+            "touch": {
+              "output": "/actions/racing/in/in_stick_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/trackpad",
+          "mode": "trackpad",
+          "inputs": {
+            "position": {
+              "output": "/actions/racing/in/in_pad"
+            },
+            "touch": {
+              "output": "/actions/racing/in/in_pad_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/trackpad",
+          "mode": "button",
+          "inputs": {
+            "click": {
+              "output": "/actions/racing/in/in_pad_click"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/grip",
+          "mode": "force_sensor",
+          "inputs": {
+            "force": {
+              "output": "/actions/racing/in/in_grip_force"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/grip",
+          "mode": "button",
+          "inputs": {
+            "touch": {
+              "output": "/actions/racing/in/in_grip_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/trigger",
+          "mode": "button",
+          "inputs": {
+            "touch": {
+              "output": "/actions/racing/in/in_trigger_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/grip",
+          "mode": "force_sensor",
+          "inputs": {
+            "force": {
+              "output": "/actions/racing/in/in_grip_force"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/grip",
+          "mode": "button",
+          "inputs": {
+            "touch": {
+              "output": "/actions/racing/in/in_grip_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/trigger",
+          "mode": "button",
+          "inputs": {
+            "touch": {
+              "output": "/actions/racing/in/in_trigger_touch"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/trackpad",
+          "mode": "force_sensor",
+          "inputs": {
+            "force": {
+              "output": "/actions/racing/in/in_pad_force"
+            }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/trackpad",
+          "mode": "force_sensor",
+          "inputs": {
+            "force": {
+              "output": "/actions/racing/in/in_pad_force"
+            }
+          }
+        }
+      ],
+      "skeleton": [
+        {
+          "output": "/actions/racing/in/skeleton_left",
+          "path": "/user/hand/left/input/skeleton/left"
+        },
+        {
+          "output": "/actions/racing/in/skeleton_right",
+          "path": "/user/hand/right/input/skeleton/right"
+        }
+      ]
+    }
+  }
+}

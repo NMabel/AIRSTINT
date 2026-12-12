@@ -1,0 +1,294 @@
+{
+  "action_sets": [
+    {
+      "name": "/actions/racing",
+      "usage": "leftright"
+    }
+  ],
+  "actions": [
+    {
+      "name": "/actions/racing/in/steer_grab_left",
+      "type": "boolean",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/racing/in/steer_grab_right",
+      "type": "boolean",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/racing/in/place_wheel",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/pedal_throttle",
+      "type": "vector1",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/racing/in/pedal_brake",
+      "type": "vector1",
+      "requirement": "suggested"
+    },
+    {
+      "name": "/actions/racing/in/steer_toggle",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/shift_up",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/shift_down",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/axis_left",
+      "type": "vector2",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/axis_right",
+      "type": "vector2",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_01",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_02",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_03",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_04",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_05",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_06",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_07",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_08",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_09",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_10",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_11",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_12",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_13",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_14",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_15",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/button_16",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_a",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_b",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_trigger_click",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_stick_click",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_stick",
+      "type": "vector2",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_pad_click",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_pad",
+      "type": "vector2",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_a_touch",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_b_touch",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_trigger_touch",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_stick_touch",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_pad_touch",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_pad_force",
+      "type": "vector1",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_grip_touch",
+      "type": "boolean",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/in_grip_force",
+      "type": "vector1",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/skeleton_left",
+      "type": "skeleton",
+      "skeleton": "/skeleton/hand/left",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/in/skeleton_right",
+      "type": "skeleton",
+      "skeleton": "/skeleton/hand/right",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/out/left_haptic",
+      "type": "vibration",
+      "requirement": "optional"
+    },
+    {
+      "name": "/actions/racing/out/right_haptic",
+      "type": "vibration",
+      "requirement": "optional"
+    }
+  ],
+  "default_bindings": [
+    {
+      "controller_type": "knuckles",
+      "binding_url": "bindings_index_assign.json"
+    }
+  ],
+  "localization": [
+    {
+      "language_tag": "en_US",
+      "/actions/racing": "AIRSTINT racing controls",
+      "/actions/racing/in/steer_grab_left": "Grab wheel (left hand)",
+      "/actions/racing/in/steer_grab_right": "Grab wheel (right hand)",
+      "/actions/racing/in/steer_toggle": "Steering toggle (grab or release the wheel in toggle mode)",
+      "/actions/racing/in/shift_up": "Gear up",
+      "/actions/racing/in/shift_down": "Gear down",
+      "/actions/racing/in/axis_left": "Extra axis (left; sent as two wheel axes)",
+      "/actions/racing/in/axis_right": "Extra axis (right; sent as two wheel axes)",
+      "/actions/racing/in/button_01": "Wheel button 1",
+      "/actions/racing/in/button_02": "Wheel button 2",
+      "/actions/racing/in/button_03": "Wheel button 3",
+      "/actions/racing/in/button_04": "Wheel button 4",
+      "/actions/racing/in/button_05": "Wheel button 5",
+      "/actions/racing/in/button_06": "Wheel button 6",
+      "/actions/racing/in/button_07": "Wheel button 7",
+      "/actions/racing/in/button_08": "Wheel button 8",
+      "/actions/racing/in/button_09": "Wheel button 9",
+      "/actions/racing/in/button_10": "Wheel button 10",
+      "/actions/racing/in/button_11": "Wheel button 11",
+      "/actions/racing/in/button_12": "Wheel button 12",
+      "/actions/racing/in/button_13": "Wheel button 13",
+      "/actions/racing/in/button_14": "Wheel button 14",
+      "/actions/racing/in/button_15": "Wheel button 15",
+      "/actions/racing/in/button_16": "Wheel button 16",
+      "/actions/racing/out/left_haptic": "Left haptic",
+      "/actions/racing/out/right_haptic": "Right haptic",
+      "/actions/racing/in/place_wheel": "Place wheel (hold on the wheel's side to move it, on its top or bottom to tilt it)",
+      "/actions/racing/in/pedal_throttle": "Pedal: Throttle",
+      "/actions/racing/in/pedal_brake": "Pedal: Brake",
+      "/actions/racing/in/in_a": "A button (each hand its own)",
+      "/actions/racing/in/in_b": "B button (each hand its own)",
+      "/actions/racing/in/in_trigger_click": "Trigger click, at the end of the pull (each hand its own)",
+      "/actions/racing/in/in_stick_click": "Thumbstick click (each hand its own)",
+      "/actions/racing/in/in_stick": "Thumbstick position (AIRSTINT works out the four directions)",
+      "/actions/racing/in/in_pad_click": "Trackpad click (each hand its own)",
+      "/actions/racing/in/in_pad": "Trackpad position (AIRSTINT works out where a click lands)",
+      "/actions/racing/in/in_a_touch": "A button touch (a finger resting on it) (each hand its own)",
+      "/actions/racing/in/in_b_touch": "B button touch (a finger resting on it) (each hand its own)",
+      "/actions/racing/in/in_trigger_touch": "Trigger touch (a finger resting on it) (each hand its own)",
+      "/actions/racing/in/in_stick_touch": "Thumbstick touch (a thumb resting on it) (each hand its own)",
+      "/actions/racing/in/in_pad_touch": "Trackpad touch (a thumb resting on it) (each hand its own)",
+      "/actions/racing/in/in_pad_force": "Trackpad force (how hard it is pressed) (each hand its own)",
+      "/actions/racing/in/in_grip_touch": "Grip touch (fingers resting on it) (each hand its own)",
+      "/actions/racing/in/in_grip_force": "Grip squeeze force (each hand its own)",
+      "/actions/racing/in/skeleton_left": "Left hand fingers (curl of each finger)",
+      "/actions/racing/in/skeleton_right": "Right hand fingers (curl of each finger)"
+    }
+  ]
+}

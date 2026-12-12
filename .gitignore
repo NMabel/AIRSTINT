@@ -1,0 +1,48 @@
+# Build output and environments
+.build/
+build/
+dist/
+__pycache__/
+*.py[cod]
+*.spec
+*.exe
+
+# .NET build output and the locally installed SDK
+bin/
+obj/
+hidmaestro-probe/dotnet/
+hidmaestro-probe/release/
+hidmaestro-probe/dotnet-install.ps1
+*.zip
+
+# Logs and captures (large, machine-specific)
+*.log
+
+# Per-user settings and generated check results
+settings.json
+# The portable data folder next to the exe (profiles, rigs, controller drawings, web window cache)
+/data/
+web-window.json
+*-result.json
+
+# Blender backups
+*.blend1
+*.blend@
+
+# Published service runtime payloads
+wheel-service/package/
+wheel-service/package-manifest.json
+
+# Third-party reference model (Logitech-sourced geometry, redistribution unverified): users load their own mesh
+assets/steering-wheel-reference/
+
+# Personal screenshots and per-run stop files
+Screenshots/
+screenshots/
+.stop-*
+
+# ...but the README screenshots (rendered by the app, no personal data) are kept
+!docs/screenshots/
+
+# Local-only tools (SteamVR null driver scripts and their backup): never published
+local-tools/

@@ -1,0 +1,70 @@
+{
+  "name": "Airstint",
+  "symbol": "approved-four-finger-driver",
+  "duration_seconds": 3.0,
+  "default_palette": {
+    "name": "Obsidian",
+    "upper": "#262A32",
+    "lower": "#101217",
+    "foreground": "#F8FAFF",
+    "wordmark": "#F0F3FA",
+    "background": "#080A0E"
+  },
+  "wordmark": "Outlined Impact with a 0.22 forward shear; no font file distributed.",
+  "symbol_source": "Canonical approved four-finger icon in assets/branding/airstint",
+  "driver_symbol": "Approved four-finger driver is used for BOTH icons and startup animation.",
+  "motion": {
+    "badge_enter": [
+      0.04,
+      0.78
+    ],
+    "wordmark_reveal": [
+      0.3,
+      1.03
+    ],
+    "light_sweep": [
+      0.78,
+      1.55
+    ],
+    "hold_until": 2.1,
+    "fade_out": [
+      2.1,
+      3.0
+    ],
+    "exit_pullback": 0.018
+  },
+  "runtime": "Desktop GUI only; corrected Obsidian driver, three seconds, 120 FPS target. Click/Escape/Space skips. Centerline is historical only.",
+  "active_icon": {
+    "symbol": "approved VR driver, four visible far-hand grip fingers, hidden thumb",
+    "default": "Obsidian",
+    "executable_and_window": "app.ico",
+    "steamvr_dashboard": "app-icon.png",
+    "alternate": "cobalt.ico",
+    "presence_pngs": [
+      "obsidian-icon-1024.png",
+      "cobalt-icon-1024.png"
+    ],
+    "approved_by": "Mabel, 2026-11-13",
+    "source": "design/brand-concepts/2026-11-13-airstint-hand-fix/assets"
+  },
+  "frame_rate": 120,
+  "preview_palettes": [
+    "Obsidian",
+    "Cobalt"
+  ],
+  "playback": {
+    "pack": "startup-obsidian-120.zip",
+    "fps": 120,
+    "frames": 360,
+    "size": [
+      640,
+      360
+    ],
+    "render_size": [
+      1280,
+      720
+    ],
+    "scheduling": "absolute perf_counter deadlines, skip late frames",
+    "windows_timer": "1ms request scoped to intro; released on completion/skip/error"
+  }
+}
