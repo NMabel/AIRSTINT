@@ -2,7 +2,7 @@
 
 ## What AIRSTINT is
 
-AIRSTINT turns your hands into a virtual racing wheel in SteamVR. You grab a wheel in the air with your Valve Index controllers and turn it. The triggers are your pedals. The game sees a real DirectInput wheel (with pedals, buttons, two hats and force feedback input) or an Xbox pad, so games that only support wheels work without changes.
+AIRSTINT turns your hands into a virtual racing wheel in SteamVR, for any racing game: arcade, sim, kart, truck. You grab a wheel in the air with your VR controllers (built and tested with Valve Index) and turn it. The triggers are your pedals. The game sees a real DirectInput wheel (with pedals, buttons, two hats and force feedback input) or an Xbox pad, so games that only support wheels work without changes.
 
 ## Requirements
 
@@ -42,7 +42,7 @@ This is the first public release.
 
 ## Known limits
 
-- Only Valve Index controllers have been tested. Other controllers can be bound in SteamVR but are untested.
+- Only Valve Index controllers have been tested. Other controllers are expected to work through SteamVR bindings, untested. Community reports and contributions for other controllers are welcome (see docs/ADDING-CONTROLLERS.md).
 - F1 2013 is the only game tested.
 - The in-headset (SteamVR dashboard) panel is the older layout and is due a redesign. It has no Help, no Drive log and no press to bind.
 - Live for Speed rev lights follow LFS's documented format but have not been tested against a real capture.

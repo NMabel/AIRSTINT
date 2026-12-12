@@ -18,6 +18,8 @@ Thanks for helping. Bug reports, ideas and pull requests are all welcome.
 
 - Keep UI changes in the existing dark style: the same colours, the Barlow fonts and large, headset-readable controls.
 
+Adding support for another controller? See `docs/ADDING-CONTROLLERS.md`.
+
 ## Licence of contributions
 
 AIRSTINT is licensed under the GNU General Public License v3.0 (see `LICENSE`). By submitting a contribution you agree that:

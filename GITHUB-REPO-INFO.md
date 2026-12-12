@@ -2,18 +2,19 @@
 
 ## Description (one line, under 120 characters)
 
-Drive sim racing games in SteamVR with your hands: a virtual racing wheel for Valve Index controllers.
+A virtual steering wheel for any racing game in SteamVR, driven with your VR controllers (Valve Index tested).
 
 ## Topics
 
 - steamvr
+- openvr
 - virtual-reality
-- sim-racing
+- racing-games
 - virtual-wheel
+- vr-controllers
 - valve-index
 - directinput
 - force-feedback
-- openvr
 
 ## First pinned issue
 
@@ -41,6 +42,10 @@ Other games and other controllers (Quest, Vive, Pico through SteamVR, and so on)
 - What worked and what did not (steering, pedals, buttons, force feedback, rev lights).
 - How you bound the controller in SteamVR.
 - Any workarounds you found.
+
+**Reporting a controller**
+
+Run `tools/controller_report.py` with Python while SteamVR is running. It writes `controller-report.txt` with no personal data. Attach that file to your issue. To help add support for your controller, see docs/ADDING-CONTROLLERS.md.
 
 You do not need to fix anything yourself. A short "it works with X" or "it does not work with Y, here is the log" helps a lot.
 

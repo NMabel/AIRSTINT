@@ -2,7 +2,7 @@
 
 > The project overview lives in the [README](../README.md). This is the detailed setup, behaviour and troubleshooting reference.
 
-AIRSTINT is a beta Windows utility for using Valve Index controllers as racing inputs through SteamVR. Index tracking, steering, pedals, controller inputs, and the HIDMaestro wheel have been checked in Windows; the user completed a successful F1 2013 drive with Steering Wheel input override. The overlay is a shaded wheel mesh rendered on a flat compositor surface.
+AIRSTINT is a beta Windows utility for using VR controllers as racing inputs for any racing game through SteamVR. It is built and tested with Valve Index controllers; other controllers are expected to work through SteamVR bindings, untested. Index tracking, steering, pedals, controller inputs, and the HIDMaestro wheel have been checked in Windows; the user completed a successful F1 2013 drive with Steering Wheel input override. The overlay is a shaded wheel mesh rendered on a flat compositor surface.
 
 ## The window
 

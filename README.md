@@ -5,7 +5,7 @@
 <h1 align="center">AIRSTINT</h1>
 
 <p align="center"><b>A virtual racing wheel you drive with your hands in SteamVR.</b><br>
-Grab the wheel in the air with your Valve Index controllers and play sim racing games as if you had a real wheel and pedals.</p>
+Grab the wheel in the air with your VR controllers and play any racing game (arcade, sim, kart, truck) as if you had a real wheel and pedals. Built and tested with Valve Index controllers.</p>
 
 <p align="center">
   <img src="docs/screenshots/drive.png" alt="The AIRSTINT Drive page" width="860">
@@ -26,7 +26,7 @@ AIRSTINT puts a racing wheel in front of you in VR and turns your hands into the
 
 ## Goal
 
-Sim racing in VR works best when your hands stay where your eyes expect them, but most racing games only understand a physical wheel. AIRSTINT closes that gap:
+Racing games in VR work best when your hands stay where your eyes expect them, but most racing games only understand a physical wheel. AIRSTINT closes that gap:
 
 1. **Make hand-held steering a first-class input.** Smooth, predictable steering with a believable wheel that you can see, feel and tune.
 2. **Use every capability of the controller.** Index controllers have far more inputs than a wheel needs: touch sensors, hard presses, finger tracking, a trackpad you can slide. AIRSTINT lets you assign all of them to wheel functions.
@@ -222,6 +222,10 @@ python -m unittest discover -p "test_*.py"
 - Live for Speed rev lights follow LFS's documented format but have not been proven against a capture.
 - The desktop window is the web window. The in-headset (SteamVR dashboard) panel is the older Carbon layout and is due a redesign; it lacks Help, the Drive log and press to bind.
 - This is a beta (v0.9): expect rough edges, and please report them on the Issues page.
+
+## Other controllers
+
+AIRSTINT is built and tested with Valve Index controllers. Other controllers are expected to work by binding AIRSTINT's actions in SteamVR's Controller Input Binding screen, but this is untested. The controller picture, the Assign page hit areas and the finger features are Index-only today. See [docs/ADDING-CONTROLLERS.md](docs/ADDING-CONTROLLERS.md), and run [tools/controller_report.py](tools/controller_report.py) to help us support yours. Contributions are welcome.
 
 ### Ideas and next steps
 - A controller-neutral version of the assign page that reads each SteamVR driver's own profile and drawing.

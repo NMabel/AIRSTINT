@@ -11,4 +11,4 @@
 - Logging from the start: `airstint-app.log` records the window and any crash from the moment AIRSTINT opens; `airstint.log` keeps the controls' log.
 - Support button: the Settings footer and the side bar open AIRSTINT's Ko-fi page (asks first).
 - Window design pass: one name per thing, clearer Drive actions, status dots with text and shapes. First-time setup shows the Check SteamVR result in the window.
-- Known limits: Valve Index only; F1 2013 is the only game tested; in-headset panel is the older layout and is due a redesign (no Help, Drive log or press to bind); Live for Speed rev lights are untested; the optional Xbox pad needs ViGEmBus, which its author has retired.
+- Known limits: built and tested with Valve Index only (other controllers are expected to work through SteamVR bindings, untested; reports welcome); F1 2013 is the only game tested; in-headset panel is the older layout and is due a redesign (no Help, Drive log or press to bind); Live for Speed rev lights are untested; the optional Xbox pad needs ViGEmBus, which its author has retired.
