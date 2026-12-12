@@ -6,7 +6,7 @@ AIRSTINT reads its controls through SteamVR Input, so the core of it does not ca
 
 ## 1. Any controller today: bind the actions in SteamVR
 
-AIRSTINT declares its actions in `actions.json` (action set `/actions/racing`). SteamVR decides which physical input drives each one.
+AIRSTINT declares its actions in `steamvr/actions.json` (action set `/actions/racing`). SteamVR decides which physical input drives each one.
 
 1. Start SteamVR and AIRSTINT.
 2. In SteamVR open its controller binding screen (in the SteamVR settings, under Controllers; the exact menu names differ between SteamVR versions).
@@ -26,13 +26,13 @@ Steering needs only the grab actions and the controller poses. It does not need 
 ## 2. What is neutral and what is Index-only
 
 Neutral (works from SteamVR bindings, any controller):
-- Actions and types: `actions.json` (all `/actions/racing/in/*` and `out/*`).
+- Actions and types: `steamvr/actions.json` (all `/actions/racing/in/*` and `out/*`).
 - Action reading: `src/action_input.py:1-3` (docstring says controller-neutral, defaults only for Index).
 - Grab, steering, pedals, buttons, haptics.
 - Raw input names and decoding of booleans and vector2: `src/input_map.py:40-42` (`RAW`).
 
 Index-only today:
-- Default binding: `actions.json` `default_bindings` has one entry, `controller_type` `knuckles`, pointing to `bindings_index_assign.json`. `bindings_index.json` is also `knuckles`. Any other controller starts with no bindings.
+- Default binding: `steamvr/actions.json` `default_bindings` has one entry, `controller_type` `knuckles`, pointing to `steamvr/bindings_index_assign.json`. `steamvr/bindings_index.json` is also `knuckles`. Any other controller starts with no bindings.
 - Controller picture: `src/controller_outline.py:23` and `:371-373` read SteamVR's Index SVGs (`drivers/indexcontroller/resources/icons/indexcontroller_<side>.svg`). `src/controller_model.py:26,63,123` reads the Index render models `valve_controller_knu_1_0_<side>`. `src/controller_art.py` is an Index-shaped fallback drawing.
 - Assign hit areas: `src/controller_outline.py:315` (`region_polygons`) finds each pressable part in the Index drawing and caches it in `regions-<side>.json` (`src/controller_outline.py:420`). `web/controls.js:110` (`renderController`) draws that image and regions.
 - Controller label: `src/essentials.py:44-45` hard-codes `{'kind': 'index', 'drawn': True}`.
@@ -48,8 +48,8 @@ Index-only today:
 3. In SteamVR's binding screen make a sensible default binding for AIRSTINT, then use the screen's export option to save the current binding as a JSON file.
 4. Add it to the project:
    - Save it as `bindings_<controller_type>.json`; its top-level `controller_type` must match.
-   - Add `{"controller_type": "<controller_type>", "binding_url": "bindings_<controller_type>.json"}` to `default_bindings` in `actions.json`.
-   - Add the file to the explicit copy list in `release.ps1` (line 16, next to `bindings_index.json`).
+   - Add `{"controller_type": "<controller_type>", "binding_url": "bindings_<controller_type>.json"}` to `default_bindings` in `steamvr/actions.json`.
+   - Add the file to the explicit copy list in `scripts/build/release.ps1` (the copy list, next to `steamvr/bindings_index.json`).
 5. Map the controller's inputs to AIRSTINT's raw names (`src/input_map.py` `RAW`) and put the table in your PR:
 
    | Controller input | AIRSTINT action | Notes |
@@ -83,7 +83,7 @@ No loader for this folder exists. Today the files go where the code expects them
 PR checklist:
 - [ ] Tests pass.
 - [ ] Binding file is valid JSON with the right `controller_type`.
-- [ ] Added to `actions.json` `default_bindings` and to `release.ps1`.
+- [ ] Added to `steamvr/actions.json` `default_bindings` and to `scripts/build/release.ps1`.
 - [ ] `controller-report.txt` attached.
 - [ ] What was tested, in which games, and whether it drove as a Windows wheel or Xbox pad.
 - [ ] Screenshots of the binding in SteamVR.

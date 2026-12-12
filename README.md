@@ -160,7 +160,7 @@ Type is **Barlow Condensed** for titles and display text, **Barlow Semi Condense
 
 | Area | Main files |
 |---|---|
-| SteamVR input | `src/action_input.py`, `actions.json`, `bindings_index_assign.json`, `src/input_map.py`, `src/input_router.py` |
+| SteamVR input | `src/action_input.py`, `steamvr/actions.json`, `steamvr/bindings_index_assign.json`, `src/input_map.py`, `src/input_router.py` |
 | Steering and force feedback | `src/controls.py`, `src/wheel_dynamics.py`, `src/force_feedback.py`, `src/placement.py` |
 | Outputs | `src/wheel_service_client.py`, `wheel-service/`, `hidmaestro-probe/live-host/`, `src/xinput_reader.py` |
 | Desktop window | `src/launcher.py`, `web/`, `src/web_views.py` |
@@ -193,10 +193,10 @@ The detailed operating notes, including the first headset test, the wheel servic
 
 ```powershell
 # Build the standalone executable (creates a .build environment)
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build\build.ps1
 
 # Build the whole release zip (exe + wheel service + installer + checksum)
-powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build\release.ps1
 
 # Run from source
 $env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = 'true'

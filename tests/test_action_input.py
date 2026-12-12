@@ -172,12 +172,12 @@ class ActionTests(unittest.TestCase):
             self.assertEqual(ActionInput(openvr).bound_labels(), {})
 
     def test_application_manifest_references_action_file(self):
-        manifest=json.loads((BASE/'virtual-cockpit.vrmanifest').read_text(encoding='utf-8-sig'))
+        manifest=json.loads((BASE/'steamvr'/'virtual-cockpit.vrmanifest').read_text(encoding='utf-8-sig'))
         self.assertEqual(manifest['applications'][0]['action_manifest_path'],'actions.json')
-        self.assertTrue((BASE/'actions.json').exists())
+        self.assertTrue((BASE/'steamvr'/'actions.json').exists())
 
     def test_every_code_action_is_declared_and_localised(self):
-        manifest=json.loads((BASE/'actions.json').read_text(encoding='utf-8'))
+        manifest=json.loads((BASE/'steamvr'/'actions.json').read_text(encoding='utf-8'))
         declared={a['name'] for a in manifest['actions'] if '/in/' in a['name']}
         from input_map import RAW
         wanted={'/actions/racing/in/'+n for n in DIGITAL_ACTIONS+PEDAL_ACTIONS+AXIS_ACTIONS+tuple(RAW)+('skeleton_left','skeleton_right')}
@@ -191,8 +191,8 @@ class ActionTests(unittest.TestCase):
         self.assertEqual({types[n] for n in AXIS_ACTIONS}, {'vector2'})
 
     def test_index_default_binds_only_declared_actions_and_nothing_unverified_ships(self):
-        manifest=json.loads((BASE/'actions.json').read_text(encoding='utf-8'))
-        binding=json.loads((BASE/'bindings_index.json').read_text(encoding='utf-8'))
+        manifest=json.loads((BASE/'steamvr'/'actions.json').read_text(encoding='utf-8'))
+        binding=json.loads((BASE/'steamvr'/'bindings_index.json').read_text(encoding='utf-8'))
         names={a['name'] for a in manifest['actions']}
         sources=binding['bindings']['/actions/racing']['sources']
         outputs={value['output'] for source in sources for value in source['inputs'].values()}
@@ -207,13 +207,13 @@ class ActionTests(unittest.TestCase):
 
     def test_the_six_assign_actions_are_declared_and_the_assign_default_binds_each_of_them_on_both_hands(self):
         from input_map import RAW
-        manifest=json.loads((BASE/'actions.json').read_text(encoding='utf-8'))
+        manifest=json.loads((BASE/'steamvr'/'actions.json').read_text(encoding='utf-8'))
         types={a['name'].rsplit('/',1)[1]:a['type'] for a in manifest['actions']}
         text=manifest['localization'][0]
         for name, kind in RAW.items():
             self.assertEqual(types[name], kind)
             self.assertIn('/actions/racing/in/'+name, text)
-        binding=json.loads((BASE/'bindings_index_assign.json').read_text(encoding='utf-8'))
+        binding=json.loads((BASE/'steamvr'/'bindings_index_assign.json').read_text(encoding='utf-8'))
         sources=binding['bindings']['/actions/racing']['sources']
         names={a['name'] for a in manifest['actions']}
         outputs=[(s['path'], s['mode'], k, v['output']) for s in sources for k, v in s['inputs'].items()]
@@ -252,10 +252,10 @@ class FingerReadTests(unittest.TestCase):
         self.assertIn('left_middle_hard', held)
 
     def test_the_binding_gives_each_hand_its_skeleton(self):
-        binding = json.load(open('bindings_index_assign.json', encoding='utf-8'))
+        binding = json.load(open(BASE/'steamvr'/'bindings_index_assign.json', encoding='utf-8'))
         skeleton = binding['bindings']['/actions/racing']['skeleton']
         self.assertEqual({s['path'] for s in skeleton}, {'/user/hand/left/input/skeleton/left', '/user/hand/right/input/skeleton/right'})
-        manifest = json.load(open('actions.json', encoding='utf-8'))
+        manifest = json.load(open(BASE/'steamvr'/'actions.json', encoding='utf-8'))
         kinds = {a['name']: a for a in manifest['actions']}
         for s in skeleton:
             self.assertEqual(kinds[s['output']]['type'], 'skeleton')
@@ -265,8 +265,8 @@ class AssignBindingTests(unittest.TestCase):
     def test_every_assign_by_wheel_action_is_bound_on_both_hands_and_the_manifest_types_match(self):
         import json
         from input_map import RAW
-        binding = json.load(open('bindings_index_assign.json', encoding='utf-8'))
-        manifest = json.load(open('actions.json', encoding='utf-8'))
+        binding = json.load(open(BASE/'steamvr'/'bindings_index_assign.json', encoding='utf-8'))
+        manifest = json.load(open(BASE/'steamvr'/'actions.json', encoding='utf-8'))
         sources = binding['bindings']['/actions/racing']['sources']
         types = {a['name'].rsplit('/', 1)[1]: a['type'] for a in manifest['actions']}
         for name, kind in RAW.items():

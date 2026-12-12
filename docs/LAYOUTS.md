@@ -37,6 +37,6 @@ On 2026-11-19 a rebuild produced an exe with the *old* Carbon layout. The 16:9 C
 
 ## Checks
 
-`.build/venv/Scripts/python.exe -W ignore -m unittest discover -s tests -t .` (530 tests, 1 skipped) and `powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1`.
+`.build/venv/Scripts/python.exe -W ignore -m unittest discover -s tests -t .` (530 tests, 1 skipped) and `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build\build.ps1`.
 
 Click-through for the Slipstream window: `.build/venv/Scripts/python.exe scripts/check_slipstream_clicks.py <folder>` drives the real Tk canvas (`airstint_ui.PanelHost`) with real mouse events, in-process and off-screen, and saves what the canvas drew after each step. Use it after changing any Slipstream page. Do not capture the screen to check the exe: it picks up whatever is in front of the window.

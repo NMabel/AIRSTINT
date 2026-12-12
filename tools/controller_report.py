@@ -8,7 +8,7 @@ support for more controllers can be added. Run it while SteamVR is running:
 
 Needs the `openvr` package (pip install openvr).
 Options: --out FILE (default controller-report.txt), --no-actions,
-         --actions PATH (AIRSTINT actions.json; default ../actions.json or ./actions.json)
+         --actions PATH (AIRSTINT actions.json; default ../steamvr/actions.json or ./actions.json)
 
 Serial numbers are shortened to the last 4 characters and the Windows user
 name is replaced with <user>. Exit code is always 0.
@@ -239,7 +239,7 @@ def build_report(openvr, actions_path=None):
 
 def default_actions_path():
     here = os.path.dirname(os.path.abspath(__file__))
-    for cand in (os.path.join(here, '..', 'actions.json'), os.path.join(os.getcwd(), 'actions.json')):
+    for cand in (os.path.join(here, '..', 'steamvr', 'actions.json'), os.path.join(here, '..', 'actions.json'), os.path.join(os.getcwd(), 'actions.json')):
         if os.path.isfile(cand):
             return os.path.normpath(cand)
     return None

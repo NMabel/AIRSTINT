@@ -9,6 +9,7 @@ import time
 
 from input_sources import DIGITAL_ACTIONS, GRAB_ACTIONS, PEDAL_ACTIONS, AXIS_ACTIONS, TOGGLE_ACTION, PLACE_ACTION, PLACE_ACTIONS, MAPPABLE
 from input_map import RAW, SIDES
+from paths import steamvr_dir
 
 APP_KEY = 'application.generated.virtualcockpit'
 ACTION_PREFIX = '/actions/racing/in/'
@@ -20,7 +21,7 @@ class ActionInput:
     def __init__(self, vr, app_key=APP_KEY, manifest_name='virtual-cockpit.vrmanifest', base=None, actions_name='actions.json'):
         self.vr, self.api = vr, vr.VRInput()
         self.app_key = app_key
-        base = Path(base) if base else Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent
+        base = Path(base) if base else steamvr_dir()
         self.applications = None
         self.manifest = str(base / manifest_name)
         try:

@@ -13,6 +13,12 @@ SOURCE_ROOT = Path(__file__).resolve().parent.parent      # the project folder (
 BASE = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else SOURCE_ROOT
 RESOURCE = Path(getattr(sys, '_MEIPASS', None) or SOURCE_ROOT)      # where web/ and assets/ are: the bundle when frozen
 DATA = BASE / 'data'
+
+
+def steamvr_dir():
+    """Folder with actions.json, the binding files and the vrmanifest: beside the exe in a release, else the project's steamvr folder."""
+    return BASE if (BASE / 'actions.json').is_file() else BASE / 'steamvr'
+
 _OLD = Path(os.environ.get('APPDATA') or os.path.expanduser('~')) / 'AIRSTINT'
 _MARK = '.imported-from-appdata'
 _done = False
