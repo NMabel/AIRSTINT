@@ -1,6 +1,6 @@
 # Build output and environments
 .build/
-build/
+/build/
 dist/
 __pycache__/
 *.py[cod]
