@@ -3,7 +3,7 @@ from pathlib import Path
 
 import single_instance as si
 
-EXE = str(Path(__file__).resolve().parent / 'AIRSTINT.exe')
+EXE = str(Path(__file__).resolve().parent.parent / 'AIRSTINT.exe')
 
 
 def proc(pid, ppid, path=EXE):

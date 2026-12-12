@@ -27,19 +27,19 @@ Steering needs only the grab actions and the controller poses. It does not need 
 
 Neutral (works from SteamVR bindings, any controller):
 - Actions and types: `actions.json` (all `/actions/racing/in/*` and `out/*`).
-- Action reading: `action_input.py:1-3` (docstring says controller-neutral, defaults only for Index).
+- Action reading: `src/action_input.py:1-3` (docstring says controller-neutral, defaults only for Index).
 - Grab, steering, pedals, buttons, haptics.
-- Raw input names and decoding of booleans and vector2: `input_map.py:40-42` (`RAW`).
+- Raw input names and decoding of booleans and vector2: `src/input_map.py:40-42` (`RAW`).
 
 Index-only today:
 - Default binding: `actions.json` `default_bindings` has one entry, `controller_type` `knuckles`, pointing to `bindings_index_assign.json`. `bindings_index.json` is also `knuckles`. Any other controller starts with no bindings.
-- Controller picture: `controller_outline.py:23` and `:371-373` read SteamVR's Index SVGs (`drivers/indexcontroller/resources/icons/indexcontroller_<side>.svg`). `controller_model.py:26,63,123` reads the Index render models `valve_controller_knu_1_0_<side>`. `controller_art.py` is an Index-shaped fallback drawing.
-- Assign hit areas: `controller_outline.py:315` (`region_polygons`) finds each pressable part in the Index drawing and caches it in `regions-<side>.json` (`controller_outline.py:420`). `web/controls.js:110` (`renderController`) draws that image and regions.
-- Controller label: `essentials.py:44-45` hard-codes `{'kind': 'index', 'drawn': True}`.
-- Finger curl and finger-based inputs: `skeleton_left/right` actions, `action_input.py:35,115-117` (`_curls`), `input_map.py:30,323-330` (`thumb_curl` ... `pinky_hard`). Without a skeleton, curls stay 0 and these inputs never fire.
-- Hard presses: `in_pad_force` and `in_grip_force` (`input_map.py:140,280`). Controllers without force sensors never trigger `pad_hard` or `grip_hard`.
+- Controller picture: `src/controller_outline.py:23` and `:371-373` read SteamVR's Index SVGs (`drivers/indexcontroller/resources/icons/indexcontroller_<side>.svg`). `src/controller_model.py:26,63,123` reads the Index render models `valve_controller_knu_1_0_<side>`. `src/controller_art.py` is an Index-shaped fallback drawing.
+- Assign hit areas: `src/controller_outline.py:315` (`region_polygons`) finds each pressable part in the Index drawing and caches it in `regions-<side>.json` (`src/controller_outline.py:420`). `web/controls.js:110` (`renderController`) draws that image and regions.
+- Controller label: `src/essentials.py:44-45` hard-codes `{'kind': 'index', 'drawn': True}`.
+- Finger curl and finger-based inputs: `skeleton_left/right` actions, `src/action_input.py:35,115-117` (`_curls`), `src/input_map.py:30,323-330` (`thumb_curl` ... `pinky_hard`). Without a skeleton, curls stay 0 and these inputs never fire.
+- Hard presses: `in_pad_force` and `in_grip_force` (`src/input_map.py:140,280`). Controllers without force sensors never trigger `pad_hard` or `grip_hard`.
 - Touch inputs (`*_touch`, `in_grip_touch`): neutral in code, but only exist on controllers with capacitive sensing.
-- `hand_markers.py` and the wheel-grab logic work from poses and are not Index-specific.
+- `src/hand_markers.py` and the wheel-grab logic work from poses and are not Index-specific.
 
 ## 3. Contributing support for a new controller
 
@@ -50,7 +50,7 @@ Index-only today:
    - Save it as `bindings_<controller_type>.json`; its top-level `controller_type` must match.
    - Add `{"controller_type": "<controller_type>", "binding_url": "bindings_<controller_type>.json"}` to `default_bindings` in `actions.json`.
    - Add the file to the explicit copy list in `release.ps1` (line 16, next to `bindings_index.json`).
-5. Map the controller's inputs to AIRSTINT's raw names (`input_map.py` `RAW`) and put the table in your PR:
+5. Map the controller's inputs to AIRSTINT's raw names (`src/input_map.py` `RAW`) and put the table in your PR:
 
    | Controller input | AIRSTINT action | Notes |
    |---|---|---|
@@ -77,8 +77,8 @@ No loader for this folder exists. Today the files go where the code expects them
 
 ## 4. Testing
 
-- `.\.build\venv\Scripts\python.exe -m unittest discover -p "test_*.py"`
-- Or `python -m unittest discover -p "test_*.py"` with `requirements.txt` installed.
+- `.\.build\venv\Scripts\python.exe -m unittest discover -s tests -t .`
+- Or `python -m unittest discover -s tests -t .` with `requirements.txt` installed.
 
 PR checklist:
 - [ ] Tests pass.

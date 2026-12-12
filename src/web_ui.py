@@ -32,7 +32,7 @@ NAME = re.compile(r'^[A-Za-z0-9._-]+$')
 
 def resource_dir():
     """Where the page and the fonts live: beside the code, or inside the one-file exe."""
-    return Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parent)
+    return Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parent.parent)
 
 
 PATH_ACTIONS = (panel_ui.MODEL_FILE_PREFIX, panel_ui.PROFILE_FILE_PREFIX)    # carry a file path: only the app's own file pickers may make those
@@ -322,7 +322,7 @@ def attach(app, window=True):
     if not window:
         return ui
     state_file = str(launcher.BASE / 'web-window.json')                 # the window's size and place, kept between runs
-    command = [sys.executable, '--webview', url, state_file] if getattr(sys, 'frozen', False) else [sys.executable, str(launcher.BASE / 'web_window.py'), url, state_file]
+    command = [sys.executable, '--webview', url, state_file] if getattr(sys, 'frozen', False) else [sys.executable, str(Path(__file__).resolve().parent / 'web_window.py'), url, state_file]
     app.web_process = subprocess.Popen(command, creationflags=0x08000000 if sys.platform == 'win32' else 0)
     return ui
 

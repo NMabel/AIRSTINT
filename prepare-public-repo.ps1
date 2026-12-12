@@ -5,8 +5,8 @@ $ErrorActionPreference = 'Stop'
 $src = $PSScriptRoot
 if ((Test-Path -LiteralPath $Target) -and (Get-ChildItem -LiteralPath $Target -Force | Select-Object -First 1)) { throw "$Target must be empty or not exist." }
 $null = New-Item -ItemType Directory -Force -Path $Target
-$skipDirs = 'local-tools','.git','.build','__pycache__','design','Screenshots','screenshots','bin','obj','dotnet','release','package','data','hidmaestro-probe\layout-probe','assets\steering-wheel-reference','DirectInputCheck','git-import'
-$skipFiles = '*.exe','*.zip','*.log','*.log.1','settings.json','web-window.json','*-result.json','HANDOFF.md','PLAN-*.md','DASHBOARD-THEME.md','DESIGN-SYSTEM.md','BRANDING.md','HIDMAESTRO-PROBE.md','spike_*.py','*_probe.py','finger_probe.py','ffb_*.py','*.blend*','dotnet-install.ps1','package-manifest.json','*.stop-*','.arg-*','Run-Headless-Checks.ps1','current-list.png'
+$skipDirs = 'local-tools','.git','.build','__pycache__','design','Screenshots','screenshots','bin','obj','dotnet','release','package','data','hidmaestro-probe\layout-probe','docs\dev','assets\steering-wheel-reference','DirectInputCheck','git-import'
+$skipFiles = '*.exe','*.zip','*.log','*.log.1','settings.json','web-window.json','*-result.json','spike_*.py','*_probe.py','ffb_replay.py','*.blend*','dotnet-install.ps1','package-manifest.json','*.stop-*','.arg-*','Run-Headless-Checks.ps1','current-list.png'
 $keepProbe = 'hidmaestro-probe\live-host'
 Get-ChildItem -LiteralPath $src -Recurse -File -Force | ForEach-Object {
     $rel = $_.FullName.Substring($src.Length + 1)

@@ -26,7 +26,7 @@ import panel_ui
 import pacing
 from wheel_model import WheelModel
 
-BASE = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
+BASE = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent      # source run: the project folder, the parent of src
 SETTINGS = BASE / 'settings.json'
 LOG = BASE / 'airstint.log'            # the controls (bridge) log, started afresh each time the controls start
 APP_LOG = BASE / 'airstint-app.log'    # the window's own messages and crashes, from the moment AIRSTINT opens
@@ -231,7 +231,7 @@ def json_argument(name, value):
 
 
 def command(settings, stop_file, telemetry_port=None, telemetry_token=None, wheel_port=None, wheel_token=None):
-    prefix = [sys.executable, '--bridge'] if getattr(sys, 'frozen', False) else [sys.executable, '-u', str(BASE / 'bridge.py')]
+    prefix = [sys.executable, '--bridge'] if getattr(sys, 'frozen', False) else [sys.executable, '-u', str(Path(__file__).resolve().parent / 'bridge.py')]
     args = ['--input-mode', settings['input_mode'], '--mode', settings['mode'], '--spawn-distance', str(settings['spawn_distance']), '--spawn-drop', str(settings['spawn_drop']), '--stop-file', str(stop_file),
             '--steering-range', str(settings['steering_range']), '--deadzone', str(settings['deadzone']),
             '--smoothing', str(settings['smoothing']), '--ffb-strength', str(settings.get('ffb_strength', .25))]

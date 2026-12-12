@@ -56,7 +56,7 @@ def prepare_playback():
     return PreparedPlayback()
 
 def resource_directory():
-    return Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent)) / 'assets' / 'branding' / 'airstint'
+    return Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parent.parent) / 'assets' / 'branding' / 'airstint'
 
 def progress(t, start, end):
     return min(1.0, max(0.0, (t-start)/(end-start)))

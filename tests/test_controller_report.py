@@ -5,7 +5,7 @@ import tempfile
 import types
 import unittest
 
-_p = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'tools', 'controller_report.py')
+_p = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'tools', 'controller_report.py')
 _s = importlib.util.spec_from_file_location('controller_report', _p)
 cr = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(cr)

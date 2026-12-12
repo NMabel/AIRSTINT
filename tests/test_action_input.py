@@ -7,7 +7,7 @@ from unittest.mock import patch
 from action_input import ActionInput
 from input_sources import DIGITAL_ACTIONS, PEDAL_ACTIONS, AXIS_ACTIONS, MAPPABLE, PLACE_ACTIONS
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parent.parent
 
 class FakeInput:
     def setActionManifestPath(self, path): self.path = path

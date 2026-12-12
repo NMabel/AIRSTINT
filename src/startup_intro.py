@@ -12,7 +12,7 @@ import tkinter as tk
 def set_brand_icon(root, asset_dir=None):
     """Use the bundled Windows icon, including for the restored control panel."""
     folder = Path(asset_dir) if asset_dir is not None else (
-        Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
+        Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parent.parent)
         / 'assets' / 'branding' / 'airstint')
     try:
         icon = folder / 'app.ico'

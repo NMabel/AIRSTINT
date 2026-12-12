@@ -1,6 +1,6 @@
 """Where AIRSTINT keeps its files: all of them in the app's own folder, so the app is portable.
 
-`BASE` is the folder of AIRSTINT.exe (or of the source files). `DATA` is its `data` subfolder, which holds binding profiles, wheel part profiles,
+`BASE` is the folder of AIRSTINT.exe (or the project folder when run from source, the parent of src). `DATA` is its `data` subfolder, which holds binding profiles, wheel part profiles,
 the 3D wheel cache, the controller drawings and the learned rev limits. Nothing goes to %APPDATA%. A copy of the older %APPDATA%\\AIRSTINT
 folder is made into `data` once (the old folder is left alone), so nothing is lost when moving to this version.
 """
@@ -9,7 +9,9 @@ import shutil
 import sys
 from pathlib import Path
 
-BASE = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
+SOURCE_ROOT = Path(__file__).resolve().parent.parent      # the project folder (src's parent) when run from source
+BASE = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else SOURCE_ROOT
+RESOURCE = Path(getattr(sys, '_MEIPASS', None) or SOURCE_ROOT)      # where web/ and assets/ are: the bundle when frozen
 DATA = BASE / 'data'
 _OLD = Path(os.environ.get('APPDATA') or os.path.expanduser('~')) / 'AIRSTINT'
 _MARK = '.imported-from-appdata'

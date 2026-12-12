@@ -102,9 +102,9 @@ class SupportLinkTests(unittest.TestCase):
         opened.assert_called_once_with('https://ko-fi.com/nmabel')
 
     def test_both_support_buttons_are_on_the_page_and_ask_first(self):
-        page = (Path(web_ui.__file__).resolve().parent / 'web' / 'index.html').read_text(encoding='utf-8')
+        page = (Path(web_ui.__file__).resolve().parent.parent / 'web' / 'index.html').read_text(encoding='utf-8')
         self.assertEqual(page.count('kofi-link'), 2)                              # the nav footer and Settings > About
-        script = (Path(web_ui.__file__).resolve().parent / 'web' / 'settings.js').read_text(encoding='utf-8')
+        script = (Path(web_ui.__file__).resolve().parent.parent / 'web' / 'settings.js').read_text(encoding='utf-8')
         self.assertIn("send('open_kofi')", script)
 
 

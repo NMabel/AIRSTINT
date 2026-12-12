@@ -8,6 +8,9 @@ The wheel is kept by the service between apps (a game that has it open must neve
   - a malformed request is refused without touching the wheel.
 It leaves the wheel running afterwards, as the service does; it is removed when the service stops.
 """
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent.parent / 'src'))
 import ctypes
 import json
 from pathlib import Path

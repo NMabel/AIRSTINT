@@ -13,7 +13,7 @@ Thanks for helping. Bug reports, ideas and pull requests are all welcome.
 - Run the unit tests before you open it:
 
   ```powershell
-  python -m unittest discover -p "test_*.py"
+  python -m unittest discover -s tests -t .
   ```
 
 - Keep UI changes in the existing dark style: the same colours, the Barlow fonts and large, headset-readable controls.

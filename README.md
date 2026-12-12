@@ -160,15 +160,15 @@ Type is **Barlow Condensed** for titles and display text, **Barlow Semi Condense
 
 | Area | Main files |
 |---|---|
-| SteamVR input | `action_input.py`, `actions.json`, `bindings_index_assign.json`, `input_map.py`, `input_router.py` |
-| Steering and force feedback | `controls.py`, `wheel_dynamics.py`, `force_feedback.py`, `placement.py` |
-| Outputs | `wheel_service_client.py`, `wheel-service/`, `hidmaestro-probe/live-host/`, `xinput_reader.py` |
-| Desktop window | `launcher.py`, `web/`, `web_views.py` |
-| SteamVR dashboard panel | `carbon_dashboard.py`, `panel_ui.py`, `assign_page.py`, `overlay.py`, `gl_view.py`, `gpu_panel.py` |
-| Wheel models | `mesh_import.py`, `mesh_render.py`, `rig.py`, `rig_motion.py`, `wheel_model.py`, `wheel_profile.py`, `wheel_viewer.py`, `stereo_wheel.py` |
-| Controller pictures | `controller_model.py`, `controller_outline.py` |
-| Startup and branding | `startup_intro.py`, `brand_motion.py`, `assets/branding/` |
-| Probes and checks | `input_probe.py`, `finger_probe.py`, `assign_probe.py`, `telemetry_probe.py`, `ffb_diagnostic.py` |
+| SteamVR input | `src/action_input.py`, `actions.json`, `bindings_index_assign.json`, `src/input_map.py`, `src/input_router.py` |
+| Steering and force feedback | `src/controls.py`, `src/wheel_dynamics.py`, `src/force_feedback.py`, `src/placement.py` |
+| Outputs | `src/wheel_service_client.py`, `wheel-service/`, `hidmaestro-probe/live-host/`, `src/xinput_reader.py` |
+| Desktop window | `src/launcher.py`, `web/`, `src/web_views.py` |
+| SteamVR dashboard panel | `src/carbon_dashboard.py`, `src/panel_ui.py`, `src/assign_page.py`, `src/overlay.py`, `src/gl_view.py`, `src/gpu_panel.py` |
+| Wheel models | `src/mesh_import.py`, `src/mesh_render.py`, `src/rig.py`, `src/rig_motion.py`, `src/wheel_model.py`, `src/wheel_profile.py`, `src/wheel_viewer.py`, `src/stereo_wheel.py` |
+| Controller pictures | `src/controller_model.py`, `src/controller_outline.py` |
+| Startup and branding | `src/startup_intro.py`, `src/brand_motion.py`, `assets/branding/` |
+| Probes and checks | `scripts/input_probe.py`, `scripts/finger_probe.py`, `scripts/assign_probe.py`, `scripts/telemetry_probe.py`, `src/ffb_diagnostic.py` |
 
 **Controller pictures come from your own SteamVR install.** The controller line art and hover regions in the Assign page are read at runtime from the SteamVR drivers' own files and cached on your computer. They are not shipped with AIRSTINT.
 
@@ -201,7 +201,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\release.ps1
 # Run from source
 $env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = 'true'
 pip install -r requirements.txt
-python launcher.py        # the desktop app (--classic opens the older Tk window)
+python src/launcher.py    # the desktop app (--classic opens the older Tk window)
 ```
 
 The wheel host and service need the .NET 10 SDK to build. The optional Xbox-pad output needs [ViGEmBus](https://github.com/nefarius/ViGEmBus), which its author has retired; it still works but gets no updates.
@@ -209,7 +209,7 @@ The wheel host and service need the .NET 10 SDK to build. The optional Xbox-pad 
 ### Tests
 
 ```powershell
-python -m unittest discover -p "test_*.py"
+python -m unittest discover -s tests -t .
 ```
 
 ---

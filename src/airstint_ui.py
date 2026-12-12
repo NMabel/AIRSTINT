@@ -5,6 +5,7 @@ to fit. The mouse does what the laser does, through the same pressable rectangle
 can look or behave differently between the two places.
 """
 import json
+import sys
 import math
 import time
 import pacing
@@ -338,7 +339,7 @@ def build_ui(app):
     root.protocol('WM_DELETE_WINDOW', app.close)
 
     try:
-        assets = Path(__file__).resolve().parent / 'assets' / 'branding' / 'airstint'
+        assets = Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parent.parent) / 'assets' / 'branding' / 'airstint'
         icon = Image.open(assets / 'app-icon.png').convert('RGBA').resize((48, 48), Image.Resampling.LANCZOS)
         app.icon_photo = ImageTk.PhotoImage(icon)
         root.iconphoto(True, app.icon_photo)

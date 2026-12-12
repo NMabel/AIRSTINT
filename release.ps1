@@ -3,7 +3,7 @@
 param([switch]$SkipBuild)
 $ErrorActionPreference = 'Stop'
 $project = $PSScriptRoot
-$version = (Select-String -Path (Join-Path $project 'launcher.py') -Pattern "^VERSION = '([^']+)'").Matches[0].Groups[1].Value
+$version = (Select-String -Path (Join-Path $project 'src\launcher.py') -Pattern "^VERSION = '([^']+)'").Matches[0].Groups[1].Value
 if (-not $SkipBuild) {
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $project 'build.ps1')
     if ($LASTEXITCODE) { throw 'build.ps1 failed.' }

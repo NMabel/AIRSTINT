@@ -24,7 +24,8 @@ try {
         --add-data "$(Join-Path $project 'assets\fonts');assets/fonts" `
         --icon (Join-Path $project 'assets\branding\airstint\app.ico') `
         --distpath (Join-Path $build 'dist') --workpath (Join-Path $build 'work') `
-        --specpath $build (Join-Path $project 'launcher.py')
+        --paths (Join-Path $project 'src') `
+        --specpath $build (Join-Path $project 'src\launcher.py')
     if ($LASTEXITCODE -ne 0) { throw 'Executable build failed.' }
     Copy-Item -LiteralPath (Join-Path $build 'dist\AIRSTINT.exe') `
         -Destination (Join-Path $project 'AIRSTINT.exe') -Force

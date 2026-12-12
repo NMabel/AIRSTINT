@@ -20,7 +20,7 @@ class ActionInput:
     def __init__(self, vr, app_key=APP_KEY, manifest_name='virtual-cockpit.vrmanifest', base=None, actions_name='actions.json'):
         self.vr, self.api = vr, vr.VRInput()
         self.app_key = app_key
-        base = Path(base) if base else Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent
+        base = Path(base) if base else Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent
         self.applications = None
         self.manifest = str(base / manifest_name)
         try:

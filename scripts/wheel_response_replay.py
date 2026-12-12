@@ -3,6 +3,9 @@
 The recorded car cannot react to the newly simulated steering, so this is not
 a live game feedback-loop test. No driver, headset or controller is used.
 """
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent.parent / 'src'))
 import argparse
 from datetime import datetime
 import json

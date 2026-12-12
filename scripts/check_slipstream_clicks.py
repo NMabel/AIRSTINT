@@ -3,13 +3,15 @@ events, in-process and off-screen, and saves exactly what the canvas was given t
 
 Run:  .build/venv/Scripts/python.exe check_slipstream_clicks.py [output folder]
 """
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parent.parent / 'src'))
 import sys
 import tempfile
 import time
 from pathlib import Path
 import tkinter as tk
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
 import carbon_dashboard as cd
 import panel_ui
 from PIL import Image

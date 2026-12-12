@@ -35,7 +35,7 @@ TITLES = {'drive': 'DRIVE', 'wheel': 'WHEEL', 'feel': 'FEEL', 'buttons': 'INPUTS
 # ----- assets and text -----------------------------------------------------------------------
 
 def _root():
-    return Path(getattr(sys, '_MEIPASS', Path(__file__).resolve().parent))
+    return Path(getattr(sys, '_MEIPASS', None) or Path(__file__).resolve().parent.parent)
 
 
 @lru_cache(maxsize=1)
