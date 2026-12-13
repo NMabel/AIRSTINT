@@ -29,6 +29,6 @@ jobs:
           VGAMEPAD_SKIP_VIGEMBUS_INSTALL: 'true'
 
       # Same command as README "Tests". tests/__init__.py puts src/, scripts/ and tests/ on sys.path.
-      # Tests that need SteamVR or a GPU skip themselves.
+      # Verbose output identifies each skipped test and its reason in the Actions log.
       - name: Run tests
-        run: python -m unittest discover -s tests -t .
+        run: python -m unittest discover -s tests -t . -v
