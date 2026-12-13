@@ -9,8 +9,8 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Could not inspect staged public files.' }
     $staged = [Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
     foreach ($path in $tracked) { [void]$staged.Add($path.Replace('\','/')) }
-    $missing = @(Get-ChildItem -LiteralPath $snapshotRoot -Recurse -File -Force | ForEach-Object {
-        $relative = $_.FullName.Substring($snapshotRoot.Length).Replace('\','/')
+    $missing = @(Get-ChildItem -LiteralPath $snapshotRoot -Recurse -File -Force -Name | ForEach-Object {
+        $relative = $_.Replace('\','/')
         if (-not $staged.Contains($relative)) { $relative }
     })
     if ($missing.Count) {

@@ -48,6 +48,22 @@ class PublicStagingTests(unittest.TestCase):
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stdout + '\n' + result.stderr)
 
+    def test_snapshot_short_path_is_supported(self):
+        import ctypes
+        for root in (self.snapshot, self.checkout):
+            target = root / ASSET
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'animation')
+        subprocess.run([GIT, 'add', '-f', ASSET.as_posix()], cwd=self.checkout, check=True)
+        buf = ctypes.create_unicode_buffer(32768)
+        size = ctypes.windll.kernel32.GetShortPathNameW(str(self.snapshot), buf, len(buf))
+        if not size:
+            self.skipTest('Windows short paths are not available')
+        result = subprocess.run([POWERSHELL, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', str(SCRIPT),
+                                 '-Snapshot', buf.value, '-Checkout', str(self.checkout)],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + '\n' + result.stderr)
+
 
 if __name__ == '__main__':
     unittest.main()
