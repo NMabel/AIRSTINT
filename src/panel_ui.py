@@ -32,7 +32,7 @@ SETTING_KEYS = ('mode', 'steering_range', 'deadzone', 'smoothing', 'swap_pedals'
                 'reverse_force', 'held_response', 'wheel_inertia', 'steer_curve', 'curve_points',
                 'button_map', 'input_profiles', 'spawn_distance', 'spawn_drop', 'input_mode', 'wheel_output', 'gamepad',
                 'wheel_rate', 'panel_rate', 'desktop_rate', 'status_style', 'desktop_text',
-                'wheel_model', 'model_axis', 'model_flip', 'model_roll', 'wheel_3d', 'model_scale', 'model_on', 'game_rev', 'wheel_shading', 'rev_lights', 'rev_glow', 'rev_bloom', 'visual_linear')
+                'wheel_model', 'model_axis', 'model_flip', 'model_roll', 'wheel_3d', 'model_scale', 'model_on', 'game_rev', 'wheel_shading', 'rev_lights', 'rev_glow', 'rev_bloom', 'visual_linear', 'hand_markers', 'intro')
 
 # The game outputs as one choice: (racing wheel, Xbox gamepad). 'both' runs the two together.
 OUTPUTS = {'wheel': (True, False), 'pad': (False, True), 'both': (True, True), 'off': (False, False)}
@@ -49,7 +49,7 @@ NEXT_START_KEYS = ('input_mode', 'wheel_output', 'gamepad')
 DESKTOP_ONLY_KEYS = ('wheel_model',)
 
 BOOL_KEYS = ('swap_pedals', 'wheel_visible', 'wheel_dynamics', 'reverse_force',
-             'wheel_output', 'gamepad', 'model_flip', 'wheel_3d', 'model_on', 'game_rev', 'rev_lights', 'visual_linear')
+             'wheel_output', 'gamepad', 'model_flip', 'wheel_3d', 'model_on', 'game_rev', 'rev_lights', 'visual_linear', 'hand_markers', 'intro')
 CHOICES = {
     'mode': ('hold', 'toggle'),
     'held_response': ('Direct hands', 'Game resistance'),
@@ -315,7 +315,72 @@ def profile_snapshot(settings, store):
     }
 
 
+def _load_profile(store, selected, fallback):
+    """Makes 'selected' the active profile and returns the changes that put its saved settings, hold rules and tuning to work.
+    'fallback' is what to use when the profile never saved a setup (the current settings, so nothing jumps)."""
+    store['active'] = selected['name']
+    saved = selected.get('setup', fallback)
+    values = {}
+    for key, value in saved['settings'].items():
+        if key in input_map.PROFILE_SETTINGS:
+            try:
+                raw = str(int(value)) if type(value) is bool else str(value)
+                values[key] = _coerce_set(key, raw)
+            except ValueError:
+                continue
+    store.update(hold=input_map.clean_hold(saved.get('hold')), tuning=input_map.clean_tuning(saved.get('tuning')))
+    return {'input_profiles': store, **values}
+
+
+def clean_profile_name(name):
+    """A profile name as typed: printable characters only, trimmed, at most 40 long. Empty when nothing usable is left."""
+    return ''.join(ch for ch in str(name) if ch.isprintable()).strip()[:40]
+
+
+def manage_profile(settings, op, rest):
+    """Rename ('rename:<number>:<new name>') or delete ('delete:<number>') a saved profile.
+    A rename keeps the default and active markers on the same profile and gives a taken name a number ('Rally 2').
+    Delete refuses to remove the last profile; deleting the default makes the first one the default; deleting the active one
+    loads the default profile (the deleted one is not saved first, it is gone)."""
+    store = copy.deepcopy(settings.get('input_profiles') or input_map.new_store(None))
+    profiles = store['profiles']
+    number, _, name = rest.partition(':')
+    if not number.isdigit() or int(number) >= len(profiles):
+        return {}
+    target = profiles[int(number)]
+    old = target['name']
+    if op == 'rename':
+        new = clean_profile_name(name)
+        if not new or new == old:
+            return {}
+        others = [p for p in profiles if p is not target]
+        taken = {p['name'] for p in others}
+        if new in taken:
+            for n in range(2, 30):
+                suffix = f' {n}'
+                if new[:40 - len(suffix)] + suffix not in taken:
+                    new = new[:40 - len(suffix)] + suffix
+                    break
+        target['name'] = new
+        for marker in ('default', 'active'):
+            if store.get(marker) == old:
+                store[marker] = new
+        return {'input_profiles': store}
+    if len(profiles) <= 1:
+        return {}
+    was_active = store.get('active') == old
+    profiles.remove(target)
+    if store.get('default') == old or not input_map.find(store, store.get('default')):
+        store['default'] = profiles[0]['name']
+    if not was_active:
+        return {'input_profiles': store}
+    return _load_profile(store, input_map.find(store, store['default']), profile_snapshot(settings, store))
+
+
 def change_profile(settings, action):
+    if action.startswith(('rename:', 'delete:')):
+        op, _, rest = action.partition(':')
+        return manage_profile(settings, op, rest)
     store = copy.deepcopy(settings.get('input_profiles') or input_map.new_store(None))
     active = assign_page.active(store)
     profiles = store['profiles']
@@ -336,18 +401,7 @@ def change_profile(settings, action):
             return {'input_profiles': store}
     elif op != 'use':
         return {}
-    store['active'] = selected['name']
-    saved = selected.get('setup', active['setup'])
-    values = {}
-    for key, value in saved['settings'].items():
-        if key in input_map.PROFILE_SETTINGS:
-            try:
-                raw = str(int(value)) if type(value) is bool else str(value)
-                values[key] = _coerce_set(key, raw)
-            except ValueError:
-                continue
-    store.update(hold=input_map.clean_hold(saved.get('hold')), tuning=input_map.clean_tuning(saved.get('tuning')))
-    return {'input_profiles': store, **values}
+    return _load_profile(store, selected, active['setup'])
 
 
 def import_profile(settings, path):
@@ -460,7 +514,10 @@ def is_valid_action(action):
     try:
         if op == 'profile':
             kind, _, index = rest.partition(':')
-            return rest == 'new' or (kind in ('use', 'copy') and index.isdigit() and len(index) < 3 and int(index) < 24)
+            if kind == 'rename':
+                number, _, name = index.partition(':')
+                return number.isdigit() and len(number) < 3 and int(number) < 24 and bool(clean_profile_name(name))
+            return rest == 'new' or (kind in ('use', 'copy', 'delete') and index.isdigit() and len(index) < 3 and int(index) < 24)
         if op == 'set':
             key, _, raw = rest.partition(':')
             _coerce_set(key, raw)

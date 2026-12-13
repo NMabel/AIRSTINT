@@ -1,10 +1,15 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>if (/[?&]win=1/.test(location.search)) document.documentElement.classList.add('native');</script>
+<script>if (/[?&]vr=1(?:&|$)/.test(location.search)) document.documentElement.classList.add('vr');</script>
+<script>if (!document.documentElement.classList.contains('vr') && !window.__introOff) try { if (localStorage.getItem('airstint.intro') !== '0') document.documentElement.classList.add('splash-on'); } catch (e) { document.documentElement.classList.add('splash-on'); }</script>
 <title>AIRSTINT</title>
 <link rel="icon" href="brand/app-icon.png">
 <link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="splash.css">
+<link rel="stylesheet" href="vr.css">
 </head><body>
+<div id="splash" aria-hidden="true"><div class="sp-stage" id="spStage"><img class="sp-badge" id="spBadge" src="brand/obsidian-icon-1024.png" alt=""><div class="sp-word" id="spWord"><div class="sp-text"></div><div class="sp-blur" id="spBlur"><div class="sp-bar" id="spBar"></div></div></div></div></div>
 <div class="stage">
 <div class="app" id="app">
 
@@ -62,6 +67,8 @@
           <div class="eyebrow" id="heroEye">Live</div>
           <h1 id="heroTitle">Holding the wheel</h1>
           <p id="heroSub">Steering and pedals go to F1 2013 as a racing wheel.</p>
+          <p id="heroHands" class="hint" hidden></p>
+          <p id="noCtl" hidden>No controllers found. Turn them on and check SteamVR is running.</p>
           <div class="chips" id="heroWhy" hidden></div>
         </div>
         <div class="acts">
@@ -248,7 +255,7 @@
               <circle id="dotRing" r="16" fill="none" stroke="#F1F3F6" stroke-opacity=".28" stroke-width="2"/>
               <g id="gizmos"></g>
               <circle id="dot" r="8" fill="#F1F3F6"/>
-              <text id="tLeft" x="40" y="342">FULL LEFT</text><text id="tRight" x="480" y="342" text-anchor="end">FULL RIGHT</text><text id="fGame" x="268" y="36">GAME</text><text id="tHands" x="260" y="342" text-anchor="middle">HANDS</text>
+              <text id="tLeft" x="40" y="342">FULL LEFT</text><text id="tRight" x="480" y="342" text-anchor="end">FULL RIGHT</text><text id="fGame" x="268" y="36">GAME</text><text id="tHands" x="260" y="342" text-anchor="middle">HANDS</text><text id="dzLbl" class="dzl" x="260" y="312" text-anchor="middle" style="opacity:0">Dead zone</text>
             </svg>
           </div>
         </div>
@@ -301,9 +308,9 @@
             <div class="eyebrow" style="margin:6px 0 8px">Functions</div>
             <div class="funcs" id="aFuncs"></div>
             <details class="extras" id="aExtras" hidden><summary>Extra buttons and hats <small id="aExtrasN"></small></summary>
-              <p class="hint">Windows buttons 13 and up, for the inputs that have no wheel control: a resting grip, a hard squeeze, each finger's curl. Pick one here, then the controller input. Until you do, that input sends nothing. joy.cpl shows buttons 1 to 32.</p>
+              <p class="hint">Windows buttons 13 and up, for the inputs that have no wheel control: a resting grip, a hard squeeze, each finger's curl. Pick one here, then the controller input. Until you do, that input sends nothing. The Windows Game Controllers window (joy.cpl) shows buttons 1 to 32.</p>
               <div class="funcs" id="aExtraList"></div>
-              <p class="hint">Hats: the wheel has two POV hats. Hat 1 is also what the wheel's own D-pad sends. Give a trackpad's four directions to H1 or H2 (H1 up, H1 down...) to use it as a hat.</p>
+              <p class="hint">Hats (the four-way pads Windows calls POV hats): the wheel has two. Hat 1 is also what the wheel's own D-pad sends. Give a trackpad's four directions to H1 or H2 (H1 up, H1 down...) to use it as a hat.</p>
               <div class="funcs" id="aHatList"></div></details>
           </div>
           <div class="card diagram">
@@ -312,7 +319,7 @@
               <div><div class="eyebrow ctl-name">Left hand</div><div class="ctl-box" id="aCtlBoxL"></div></div>
               <div><div class="eyebrow ctl-name">Right hand</div><div class="ctl-box" id="aCtlBoxR"></div></div>
             </div>
-            <div class="ctl-foot"><p class="hint" style="margin:0">Trigger pull and grip squeeze are fixed. A stick is either directions or analog axes.</p><div class="eyebrow" id="aLive"></div></div>
+            <div class="ctl-foot"><p class="hint" style="margin:0">Trigger pull and grip squeeze are fixed. A stick is either directions or analog axes (smooth movement, not four separate presses).</p><div class="eyebrow" id="aLive"></div></div>
           </div>
           <aside class="dock" id="aDock">
           <button class="dock-x" id="dockX" aria-label="Close this panel" title="Close (Esc)">×</button>
@@ -365,10 +372,16 @@
         </div>
         <div class="card">
           <details class="extras adv" id="advBox">
-            <summary>Advanced <small class="flipped-badge" id="flipBadge" hidden>flipped</small></summary>
-            <h3 class="adv-h">Flip axes</h3>
-            <p class="hint">Only if a game or joy.cpl shows an axis reversed. Steering and force direction are on Feel.</p>
+            <summary>Advanced <small class="flipped-badge" id="flipBadge" hidden>changed</small></summary>
+            <h3 class="adv-h">Flip axes (mirror a reversed output)</h3>
+            <p class="hint">Only if a game, or the Game Controllers window (joy.cpl), shows an output reversed. Steering and force direction are on Feel.</p>
             <div id="flipList"></div>
+            <div class="set"><div class="lab">Drive capture<small>How often the Drive page takes a reading. Real-time draws every frame the wheel makes; slower is lighter on the computer</small></div><div class="seg" id="capSeg" style="--n:5;width:380px"><button data-v="0">Real-time</button><button data-v="50">0.05 s</button><button data-v="100">0.1 s</button><button data-v="300">0.3 s</button><button data-v="500">0.5 s</button></div></div>
+            <h3 class="adv-h">Speed, one by one</h3>
+            <p class="hint">Power saving above sets all three. Use these only to mix them.</p>
+            <div class="set"><div class="lab">Wheel in VR<small>Follows the headset</small></div><div class="seg" data-set="wheel_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
+            <div class="set"><div class="lab">VR panel<small>Up to 60 fps</small></div><div class="seg" data-set="panel_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
+            <div class="set"><div class="lab">This window<small>Follows the monitor</small></div><div class="seg" data-set="desktop_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
           </details>
         </div>
         <div class="card">
@@ -378,22 +391,25 @@
         </div>
         <div class="card">
           <div class="card-h"><h2>SteamVR</h2><span class="hint">Applies the next time controls start</span></div>
-          <div class="set"><div class="lab">Input<small>Actions unlocks every button on the controllers. Legacy is the fallback for older setups.</small></div><div class="seg" data-set="input_mode" style="--n:2;width:190px"><button data-v="actions">Actions</button><button data-v="legacy">Legacy</button></div></div>
+          <div class="set"><div class="lab">Input<small>Actions (SteamVR's newer system) unlocks every button on the controllers. Legacy is the older system, kept for older setups.</small></div><div class="seg" data-set="input_mode" style="--n:2;width:190px"><button data-v="actions">Actions</button><button data-v="legacy">Legacy</button></div></div>
           <div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="check">Check SteamVR</button><button class="btn sm" data-act="bindings" id="bindBtn">Open SteamVR bindings</button><button class="btn sm ghost" data-act="log">Open log</button></div>
         </div>
         <div class="card">
           <div class="card-h"><h2>Performance</h2><span class="hint">30 Hz saves power</span></div>
-          <div class="set"><div class="lab">Wheel in VR<small>Follows the headset</small></div><div class="seg" data-set="wheel_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
-          <div class="set"><div class="lab">VR panel<small>Follows the headset</small></div><div class="seg" data-set="panel_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
-          <div class="set"><div class="lab">This window<small>Follows the monitor</small></div><div class="seg" data-set="desktop_rate" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
+          <div class="set"><div class="lab">Power saving<small>Full follows the headset and monitor. 30 Hz uses less power in the wheel, the VR panel and this window</small></div><div class="seg" id="powerSeg" style="--n:2;width:150px"><button data-v="full">Full</button><button data-v="30">30 Hz</button></div></div>
         </div>
         <div class="card">
           <div class="card-h"><h2>Display</h2></div>
           <div class="set"><div class="lab">Status shapes<small>Triangles and squares as well as colours</small></div><div class="seg" data-set="status_style" style="--n:2;width:170px"><button data-v="colour">Colour</button><button data-v="shape">Shapes</button></div></div>
           <div class="set"><div class="lab">Text size</div><div class="seg" data-set="desktop_text" style="--n:3;width:230px"><button data-v="normal">Normal</button><button data-v="large">Large</button><button data-v="extra">Extra</button></div></div>
-          <div class="set"><div class="lab">Drive capture<small>How often the Drive page takes a reading. Real-time draws every frame the wheel makes; slower is lighter on the computer</small></div><div class="seg" id="capSeg" style="--n:5;width:380px"><button data-v="0">Real-time</button><button data-v="50">0.05 s</button><button data-v="100">0.1 s</button><button data-v="300">0.3 s</button><button data-v="500">0.5 s</button></div></div>
           <div class="set"><div class="lab">Input log on Drive<small>Separate: steering has its own lane. Combined: one graph, steering drawn inside the pedals</small></div><div class="seg" id="logLayoutSeg" style="--n:2;width:230px"><button data-v="decoupled">Separate</button><button data-v="coupled">Combined</button></div></div>
           <div class="set"><div class="lab">Reduce motion<small>Fewer animations in this window</small></div><button class="sw" role="switch" aria-checked="false" id="swCalm" aria-label="Reduce motion"></button></div>
+          <div class="set"><div class="lab">Hand markers in VR<small>Light-blue dots show where your hands are in the headset</small></div><button class="sw" role="switch" aria-checked="true" data-tog="hand_markers" aria-label="Show hand markers in VR"></button></div>
+          <div class="set"><div class="lab">Startup animation<small>Play the AIRSTINT intro when the app opens</small></div><button class="sw" role="switch" aria-checked="true" data-tog="intro" aria-label="Play the startup animation"></button></div>
+        </div>
+        <div class="card" id="helpCard">
+          <div class="card-h"><h2>Something wrong?</h2><span class="hint">Anonymous, and nothing is sent by itself</span></div>
+          <div class="set"><div class="lab">Diagnostics<small>Versions, settings and the end of the logs, with your user name, computer name, folders and addresses removed. Saved beside AIRSTINT so you can read it first</small></div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" id="diagCopy">Copy diagnostics</button><button class="btn sm" id="diagIssue">Report on GitHub</button></div></div>
         </div>
         <div class="card">
           <div class="card-h"><h2>Windows controller slots</h2><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="joy">Open Windows game controllers</button><button class="btn sm" id="testerBtn" title="Opens a gamepad tester page in your browser (asks first)">Open gamepad tester</button></div></div>
@@ -421,5 +437,7 @@
 <script src="settings.js"></script>
 <script src="help.js"></script>
 <script src="window.js"></script>
+<script src="splash.js"></script>
+<script src="vr.js"></script>
 <script src="boot.js"></script>
 </body></html>

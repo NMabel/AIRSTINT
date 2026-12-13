@@ -6,17 +6,14 @@ import math
 import time
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from wheel_mesh import render_wheel
-import json
-import copy
-import threading
-import panel_ui
 import pacing
-import carbon_dashboard as cd
-from carbon_dashboard import (WIDTH as DASHBOARD_WIDTH, HEIGHT as DASHBOARD_HEIGHT, button_at, render_panel,
-                              dashboard_icon)
+import brand_art
+
+DASHBOARD_WIDTH, DASHBOARD_HEIGHT = 1920, 1080           # the panel is the 16:9 web page
 
 WHEEL_ANGLE_EPSILON = .02        # degrees; finer than anything visible, so the wheel moves smoothly
 OLD_PANEL_WIDTH = 1600         # the panel's width before the 16:9 layout
+DASHBOARD_SIZE_MULTIPLIER = 2.0  # twice the previous startup width, checked in the headset
 CLOSED_DASHBOARD_INTERVAL = .5   # keep the hidden panel roughly fresh so it never opens stale
 
 SIZE = 512
@@ -29,7 +26,7 @@ def wheel_image(angle):
 
 def dashboard_icon_image():
     """Use the approved driver badge for the SteamVR dashboard tab."""
-    badge = dashboard_icon()
+    badge = brand_art.dashboard_icon()
     if badge is not None:
         return badge
     return Image.new('RGBA', (SIZE, SIZE), (4, 5, 6, 255))
@@ -40,8 +37,8 @@ def splash_image():
     card = Image.new('RGBA', (width, height), (0, 0, 0, 0))
     ImageDraw.Draw(card).rounded_rectangle((8, 8, width - 9, height - 9), radius=44, fill=(4, 5, 6, 232),
                                            outline=(58, 64, 74, 255), width=3)
-    badge = cd._assets().get('badge')
-    mark = cd._assets().get('wordmark')
+    badge = brand_art.assets().get('badge')
+    mark = brand_art.assets().get('wordmark')
     if badge is not None:
         badge = badge.copy()
         badge.thumbnail((250, 250), Image.Resampling.LANCZOS)
@@ -267,269 +264,27 @@ def Splash(vr):
         return StaticSplash(vr)
 
 
-_STAT_KEYS = ('submitted', 'drawn', 'draw_ms', 'draw_max', 'upload_ms', 'upload_max', 'failed')
-
-
-def _new_stats():
-    return {k: (0 if k in ('submitted', 'drawn', 'failed') else 0.0) for k in _STAT_KEYS}
-
-
-class GpuPanelWorker(threading.Thread):
-    """Shows the dashboard panel with the GPU. This thread owns the OpenGL context (contexts are per-thread).
-
-    The static picture (everything that only changes on a click or a setting) is drawn with PIL on a helper thread
-    and uploaded to a texture when it changes. The moving parts - pedal bars, ring, wheel, numbers - are drawn here
-    every frame by gpu_panel.GpuPanelRenderer into a texture that SteamVR reads directly. A live frame costs well
-    under a millisecond, so the panel runs at the panel rate; the control loop never waits for any of it.
-    """
-    live_on_gpu = True
-    backend = 'gpu'
-
-    def __init__(self, api, vr, handle):
-        super().__init__(name='airstint-gpu', daemon=True)
-        self.api, self.vr, self.handle = api, vr, handle
-        self.lock = threading.Lock()
-        self.wake = threading.Event()          # something for the GPU thread to do
-        self.draw_wake = threading.Event()     # a new static picture was requested
-        self.pending = None
-        self.static_frame = None
-        self.revision = 0
-        self.spec, self.spec_dirty = None, False
-        self.stopping = self.failed = False
-        self.error = None
-        self.hits = []
-        self.frames = 0
-        self.stats = _new_stats()
-        self.renderer_name = ''
-        self.drawer = threading.Thread(target=self._draw_loop, name='airstint-static', daemon=True)
-
-    def submit(self, model, spec=None):
-        with self.lock:
-            self.revision += 1
-            self.pending = (self.revision, model, spec)
-            self.spec, self.spec_dirty = spec, False
-            self.stats['submitted'] += 1
-        self.draw_wake.set()
-
-    def set_live(self, spec):
-        with self.lock:
-            if spec != self.spec:
-                self.spec, self.spec_dirty = spec, True
-                self.wake.set()
-
-    def stop(self):
-        self.stopping = True
-        self.wake.set()
-        self.draw_wake.set()
-
-    def join(self, timeout=None):
-        super().join(timeout)
-        if self.drawer.is_alive():
-            self.drawer.join(timeout)
-
-    def _draw_loop(self):
-        while True:
-            self.draw_wake.wait()
-            if self.stopping: return
-            self.draw_wake.clear()
-            with self.lock:
-                request, self.pending = self.pending, None
-            if request is None: continue
-            revision, model, spec = request
-            began = time.perf_counter()
-            try:
-                frame = render_panel(model, layer='static')
-            except Exception as exc:
-                self.error = exc
-                self.stats['failed'] += 1
-                print(f'Panel draw error: {type(exc).__name__}: {exc}', flush=True)
-                continue
-            took = (time.perf_counter() - began) * 1000
-            with self.lock:
-                self.static_frame = (revision, frame, spec)
-                self.stats['drawn'] += 1
-                self.stats['draw_ms'] += took
-                self.stats['draw_max'] = max(self.stats['draw_max'], took)
-            self.wake.set()
-
-    def run(self):
-        renderer = ctx = None
-        try:
-            import moderngl
-            from gpu_panel import GpuPanelRenderer
-            ctx = moderngl.create_standalone_context()
-            renderer = GpuPanelRenderer(ctx)
-            self.renderer_name = ctx.info.get('GL_RENDERER', 'OpenGL')
-            texture = self.vr.Texture_t()
-            texture.eType = self.vr.TextureType_OpenGL
-            texture.eColorSpace = self.vr.ColorSpace_Gamma
-        except Exception as exc:
-            self.failed = True
-            print(f'Panel: GPU renderer unavailable ({type(exc).__name__}: {exc}); using the slower CPU path.', flush=True)
-            return
-        print(f'Panel: GPU renderer on {self.renderer_name}.', flush=True)
-        self.drawer.start()
-        prewarmed = False
-        displayed_revision = -1
-        frame_count = checked_at = 0
-        try:
-            while True:
-                self.wake.wait()
-                if self.stopping: return
-                self.wake.clear()
-                with self.lock:
-                    static, self.static_frame = self.static_frame, None
-                    revision = self.revision
-                    spec, dirty, self.spec_dirty = self.spec, self.spec_dirty, False
-                if static is None and (not dirty or displayed_revision != revision): continue
-                began = time.perf_counter()
-                if static is not None:
-                    displayed_revision, frame, frame_spec = static
-                    renderer.set_static(frame[0])
-                    if displayed_revision != revision:
-                        spec = frame_spec
-                if renderer.static is None: continue
-                glo = renderer.render_to_texture(spec)
-                frame_count += 1
-                if spec and (renderer.sprites_created != checked_at or frame_count % 30 == 0):
-                    checked_at = renderer.sprites_created
-                    wrong = renderer.verify_pedals(spec)
-                    if wrong:
-                        # A pedal column drew wrongly (once seen in the headset as digit-like garbage). Say what it was,
-                        # rebuild every sprite and draw again; if it is still wrong, give up on the GPU path.
-                        self.stats['healed'] = self.stats.get('healed', 0) + 1
-                        print(f'Panel: bad pedal frame ({len(wrong)} cells, first {wrong[:3]}; GL error {ctx.error}); '
-                              f'rebuilding the GPU sprites.', flush=True)
-                        renderer.release_sprites()
-                        glo = renderer.render_to_texture(spec)
-                        checked_at = renderer.sprites_created
-                        wrong = renderer.verify_pedals(spec)
-                        if wrong:
-                            raise RuntimeError(f'pedal bars still wrong after rebuilding sprites: {wrong[:3]}')
-                ctx.finish()                       # the texture must be complete before SteamVR reads it
-                texture.handle = glo
-                self.api.setOverlayTexture(self.handle, texture)
-                renderer.mark_submitted()
-                if static is not None:
-                    self.hits = frame[1]
-                took = (time.perf_counter() - began) * 1000
-                with self.lock:
-                    self.stats['upload_ms'] += took
-                    self.stats['upload_max'] = max(self.stats['upload_max'], took)
-                self.frames += 1
-                self.error = None
-                if not prewarmed:   # after the first picture is up, so the build does not delay it
-                    prewarmed = True
-                    threading.Thread(target=cd.prewarm_live, kwargs={'pause': .003}, name='airstint-prewarm', daemon=True).start()
-        except Exception as exc:
-            self.failed = True
-            self.error = exc
-            print(f'Panel: GPU renderer failed ({type(exc).__name__}: {exc}); switching to the CPU path.', flush=True)
-        finally:
-            try:
-                renderer.release()
-                ctx.release()
-            except Exception:
-                pass
-
-
-class PanelWorker(threading.Thread):
-    """CPU fallback: draws the whole panel with PIL and hands SteamVR the bytes (the original, slower path).
-
-    Runs off the control loop so a redraw never delays steering; only the newest request is kept.
-    """
-    live_on_gpu = False
-    backend = 'cpu'
-    failed = False
-
-    def __init__(self, upload, handle):
-        super().__init__(name='airstint-panel', daemon=True)
-        self.upload, self.handle = upload, handle
-        self.wake = threading.Event()
-        self.lock = threading.Lock()
-        self.pending = None
-        self.stopping = False
-        self.hits = []
-        self.error = None
-        self.frames = 0
-        self.stats = _new_stats()
-
-    def submit(self, model, spec=None):
-        with self.lock:
-            self.pending = model
-            self.stats['submitted'] += 1
-        self.wake.set()
-
-    def set_live(self, spec):
-        pass  # live values are part of the model on this path
-
-    def stop(self):
-        self.stopping = True
-        self.wake.set()
-
-    def run(self):
-        while True:
-            self.wake.wait()
-            if self.stopping: return
-            self.wake.clear()
-            with self.lock:
-                model, self.pending = self.pending, None
-            if model is None: continue
-            began = time.perf_counter()
-            try:
-                image, hits = render_panel(model)
-                drawn = time.perf_counter()
-                self.upload(self.handle, image)
-                done = time.perf_counter()
-                with self.lock:
-                    self.stats['drawn'] += 1
-                    self.stats['draw_ms'] += (drawn - began) * 1000
-                    self.stats['draw_max'] = max(self.stats['draw_max'], (drawn - began) * 1000)
-                    self.stats['upload_ms'] += (done - drawn) * 1000
-                    self.stats['upload_max'] = max(self.stats['upload_max'], (done - drawn) * 1000)
-                self.hits = hits
-                self.frames += 1
-                self.error = None
-            except Exception as exc:  # a bad frame must not end the thread; the next state redraws it
-                self.error = exc
-                self.stats['failed'] += 1
-                print(f'Panel error: {type(exc).__name__}: {exc}', flush=True)
-
 def recenter_image(lamps):
-    panel = cd._transparent_panel((840, 420))
-    panel.d.rounded_rectangle((5, 5, 834, 414), radius=34, fill=(12, 14, 18, 247), outline=cd.LINE, width=2)
-    panel.led(58, 59, 'stop')
-    panel.lbl(81, 59, 'Recentering', 22, cd.STOP)
-    panel.text(46, 126, 'Keep looking ahead', 58, cd.WHITE, 'title')
-    for index in range(5):
-        x = 48 + index * 150
-        panel.d.rounded_rectangle((x, 192, x + 132, 264), radius=14,
-                                  fill=cd.STOP if index < lamps else '#25292F')
-    panel.num(48, 333, lamps, 78, cd.WHITE, unit='s')
-    panel.text(184, 315, 'The wheel appears where you are looking.', 27, cd.SILVER)
-    panel.text(184, 355, 'Open the dashboard to cancel on Drive.', 24, cd.DIM)
-    return panel.img
+    return brand_art.recenter_image(lamps)
 
 
 class Overlay:
-    def __init__(self, vr, center, right, up, width=.52, opacity=1.0, hmd_hz=pacing.DEFAULT_HZ, wheel_rate='full', panel_rate='full', gpu=True):
+    """The wheel in the world and the dashboard panel. The panel is the web page itself (web_panel_view.WebPanelView): a browser window
+    off-screen draws it and its frames become the dashboard's texture; the laser goes to the page as mouse moves and clicks."""
+    def __init__(self, vr, center, right, up, width=.52, opacity=1.0, hmd_hz=pacing.DEFAULT_HZ, wheel_rate='full', panel_rate='full', panel_url=''):
         self.vr, self.api = vr, vr.VROverlay()
         self.worker = None
         self.width = width                      # metres across, so the hand markers know where the wheel's rim is
-        self.calls = self.passed = self.stats_frames = 0
         self.visible_checked, self.visible_cached = -10.0, False
-        self.stats_at = time.perf_counter()
         self.set_rates(hmd_hz, wheel_rate, panel_rate)
         self.wheel = self.dashboard = self.thumbnail = None
-        self.last_wheel = None
         self.wheel_picture = None       # the user's own wheel (RGBA) or None for the built-in one
         self.angle = 0.0
-        self.last_dashboard = None
+        self.last_wheel = None
         self.recenter_notice = None
         self.recenter_lamps = 0
         self.recenter_notice_failed = False
-        self.ui = panel_ui.new_ui()
-        self.hovered = self.pressed = None
+        self.laser_position = None
         try:
             self.wheel = self.api.createOverlay('airstint.wheel', 'AIRSTINT Wheel')
             self.dashboard, self.thumbnail = self.api.createDashboardOverlay('airstint.dashboard', 'AIRSTINT')
@@ -542,7 +297,8 @@ class Overlay:
             self._keep_panel_text_size()
             self.place(center, right, up)
             self.upload(self.thumbnail, dashboard_icon_image())
-            self.worker = GpuPanelWorker(self.api, self.vr, self.dashboard) if gpu else PanelWorker(self.upload, self.dashboard)
+            from web_panel_view import WebPanelView
+            self.worker = WebPanelView(self.api, self.vr, self.dashboard, panel_url)
             self.worker.start()
             self.api.showOverlay(self.wheel)
         except Exception:
@@ -556,16 +312,9 @@ class Overlay:
             current = self.api.getOverlayWidthInMeters(self.dashboard)
             current = current[-1] if isinstance(current, tuple) else current
             if isinstance(current, (int, float)) and current > 0:
-                self.api.setOverlayWidthInMeters(self.dashboard, current * DASHBOARD_WIDTH / OLD_PANEL_WIDTH)
+                self.api.setOverlayWidthInMeters(self.dashboard, current * DASHBOARD_WIDTH / OLD_PANEL_WIDTH * DASHBOARD_SIZE_MULTIPLIER)
         except Exception as exc:                                  # a nicety: never stop the panel for it
             print(f'Panel: could not keep the text size ({type(exc).__name__}: {exc})', flush=True)
-
-    def _fall_back_to_cpu(self):
-        """The GPU renderer could not start or died: show the panel with the slower CPU path instead of freezing it."""
-        self.worker.stop()
-        self.worker = PanelWorker(self.upload, self.dashboard)
-        self.worker.start()
-        self.last_dashboard = None
 
     def _panel_on_screen(self):
         """Ask SteamVR whether our own panel is showing (checked at most 4 times a second)."""
@@ -577,11 +326,9 @@ class Overlay:
         return self.visible_cached
 
     def set_rates(self, hmd_hz, wheel_rate, panel_rate):
-        """Wheel and panel follow the headset's refresh rate, or 30 Hz when capped (each one separately)."""
+        """The wheel follows the headset's refresh rate, or 30 Hz when capped. The panel page is captured at min(headset Hz, 60) (panel_protocol)."""
         self.hmd_hz, self.wheel_rate, self.panel_rate = hmd_hz, wheel_rate, panel_rate
         self.wheel_gate = pacing.Throttle(pacing.interval_for(hmd_hz, wheel_rate))
-        self.panel_gate = pacing.Throttle(pacing.interval_for(hmd_hz, panel_rate))
-        self.closed_gate = pacing.Throttle(CLOSED_DASHBOARD_INTERVAL)
 
     def place(self, center, right, up):
         self.center, self.right, self.up = tuple(center), tuple(right), tuple(up)
@@ -606,13 +353,10 @@ class Overlay:
         self.api.setOverlayRaw(handle, buffer, image.width, image.height, 4)
 
     def render(self, angle, view, throttle=0., brake=0., dashboard_open=True):
-        """Move the wheel and, when something changed, hand the dashboard panel to the worker.
+        """Move the wheel and tell the panel whether anyone is looking at it. The page draws itself (it is fed by the app, not by this loop).
 
-        view: {'s': settings, 'paused', 'tracking', 'output', 'msg', 'saved', 'slots'} from the bridge.
-        """
-        settings = view['s']
-        panel_ui.remember_feel(self.ui, settings)
-        visible = bool(settings.get('wheel_visible', True))
+        view: {'s': settings, ...} from the bridge; only the wheel's visibility is read here."""
+        visible = bool(view['s'].get('wheel_visible', True))
         if visible and self.wheel_gate.due():
             if self.last_wheel is None:
                 self.upload(self.wheel, self.wheel_picture if self.wheel_picture is not None else wheel_image(0))
@@ -620,62 +364,14 @@ class Overlay:
             if abs(angle - self.angle) >= WHEEL_ANGLE_EPSILON:
                 self.apply_transform(angle)
         if self.worker.failed:
-            self._fall_back_to_cpu()
-        self.calls += 1
-        system_dashboard_open = dashboard_open
-        dashboard_open = dashboard_open or self._panel_on_screen()
-        gate = self.panel_gate if dashboard_open else self.closed_gate
-        if not gate.due(): return
-        self.passed += 1
-        live_page = self.ui['page'] in ('drive', 'feel') and dashboard_open
-        tracking = tuple(view.get('tracking') or (False, False))
-        paused = bool(view.get('paused'))
-        recenter_pending = bool(view.get('recenter_pending'))
-        levels = tuple(view.get('assign_levels') or ()) if self.ui['page'] == 'buttons' else ()
-        gpu_live = self.worker.live_on_gpu
-        live = (round(float(angle)), round(float(throttle), 2), round(float(brake), 2)) if not gpu_live and live_page else None
-        state = (view.get('model_rev'), view.get('model_diameter'), view.get('rig_demo'), json.dumps(settings, sort_keys=True), bool(view.get('paused')), tuple(view.get('tracking') or ()),
-                 view.get('output'), view.get('msg'), bool(view.get('saved')), json.dumps(view.get('bound') or {}, sort_keys=True), tuple(sorted(self.ui.items())),
-                 self.hovered, self.pressed, live, levels, bool(view.get('assign_live')), tuple(view.get('slots') or ()),
-                 system_dashboard_open, recenter_pending, view.get('hmd_hz'), view.get('desktop_hz'))
-        if state == self.last_dashboard and not (gpu_live and dashboard_open): return
-        spec = cd.live_spec({'ui': self.ui, 's': settings, 'angle': angle, 'throttle': throttle, 'brake': brake,
-                                               'run': True, 'ctx': 'vr', 'dashboard_open': system_dashboard_open,
-                                               'tracking': tracking, 'paused': paused, 'recenter_pending': recenter_pending}) if gpu_live else None
-        if state == self.last_dashboard:
-            self.worker.set_live(spec)
-            return
-        self.last_dashboard = state
-        self.worker.submit({'s': copy.deepcopy(settings), 'ui': dict(self.ui), 'ctx': 'vr', 'run': True,
-                            'dashboard_open': system_dashboard_open, 'paused': paused, 'recenter_pending': recenter_pending,
-                            'tracking': view.get('tracking') or (False, False), 'output': view.get('output'),
-                            'msg': view.get('msg') or '', 'angle': float(angle), 'throttle': float(throttle),
-                            'brake': float(brake), 'hovered': self.hovered, 'pressed': self.pressed,
-                            'saved': bool(view.get('saved')), 'bound': dict(view.get('bound') or {}),
-                            'model_preview': view.get('model_preview'), 'model_diameter': view.get('model_diameter'), 'model_controls': view.get('model_controls'), 'rig_demo': view.get('rig_demo'), 'model_status': view.get('model_status'),
-                            'slots': list(view.get('slots') or []), 'status': view.get('status'),
-                            'assign': view.get('assign'), 'assign_live': bool(view.get('assign_live')), 'assign_levels': levels,
-                            'hmd_hz': view.get('hmd_hz'), 'desktop_hz': view.get('desktop_hz')}, spec)
+            print(f'Panel: {self.worker.error}', flush=True)
+        self.worker.set_state(dashboard_open, self._panel_on_screen(), self.hmd_hz)
 
     def take_stats(self):
-        """One line describing the panel pipeline since the last call (written to the log every few seconds)."""
-        now = time.perf_counter()
+        """One line about the panel since the last call (written to the log every few seconds)."""
         w = self.worker
         if not w: return ''
-        with w.lock:
-            s, w.stats = w.stats, _new_stats()
-        calls, passed, self.calls, self.passed = self.calls, self.passed, 0, 0
-        span, self.stats_at = now - self.stats_at, now
-        uploaded = max(0, w.frames - self.stats_frames)
-        self.stats_frames = w.frames
-        draw = s['draw_ms'] / s['drawn'] if s['drawn'] else 0.0
-        up = s['upload_ms'] / uploaded if uploaded else 0.0
-        return (f'Panel[{w.backend}] {span:.1f}s: render calls {calls}, passed gate {passed}, submitted {s["submitted"]}, drawn {s["drawn"]} '
-                f'(avg {draw:.1f} ms, max {s["draw_max"]:.0f}), uploaded {uploaded} = {uploaded / span:.1f}/s (avg {up:.1f} ms, max {s["upload_max"]:.0f}), failed {s["failed"]}, panel visible {self.visible_cached}')
-
-    @property
-    def hits(self):
-        return self.worker.hits if self.worker else []
+        return f'Panel[{w.backend}]: frames shown {w.frames}, host restarts {w.restarts}, panel visible {self.visible_cached}' + (f', FAILED: {w.error}' if w.failed else '')
 
     def set_wheel_picture(self, image):
         """Show the user's own wheel (or the built-in one for None). It is uploaded on the next wheel frame."""
@@ -696,25 +392,17 @@ class Overlay:
         self.wheel_visible = visible
 
     def actions(self):
-        """Laser clicks since last time. Page changes stay here; everything else goes to the bridge."""
+        """Laser events since last time go to the page as mouse moves and clicks; the page sends its own commands to the app. Always empty:
+        nothing the laser does is a bridge action any more (the app forwards the page's commands to the bridge)."""
         event = self.vr.VREvent_t()
-        result = []
+        kinds = {getattr(self.vr, 'VREvent_MouseMove', -1): 'move', getattr(self.vr, 'VREvent_MouseButtonDown', -2): 'down', getattr(self.vr, 'VREvent_MouseButtonUp', -3): 'up'}
         while self.api.pollNextOverlayEvent(self.dashboard, event)[0]:
-            # Measured on SteamVR: a panel uploaded as bytes reports the laser from the bottom-left, a panel uploaded as a
-            # GPU texture (see GpuPanelWorker) from the top-left. Picking the wrong one mirrors every hover and click.
-            action = button_at(event.data.mouse.x, event.data.mouse.y, self.hits, flip=not self.worker.live_on_gpu)
-            if event.eventType == getattr(self.vr, 'VREvent_MouseMove', -1):
-                self.hovered = action
-            elif event.eventType == getattr(self.vr, 'VREvent_MouseButtonDown', -2):
-                self.pressed = action
-            elif event.eventType == self.vr.VREvent_MouseButtonUp:
-                self.pressed = None
-                if action:
-                    if panel_ui.apply_ui(self.ui, action):
-                        self.hovered = None
-                    else:
-                        result.append(action)
-        return result
+            kind = kinds.get(event.eventType)
+            if kind:
+                if kind == 'move' or self.laser_position is None:
+                    self.laser_position = (event.data.mouse.x, event.data.mouse.y)
+                self.worker.laser(kind, *self.laser_position)
+        return []
 
     def dashboard_visible(self):
         return self.api.isDashboardVisible()

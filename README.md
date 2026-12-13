@@ -4,14 +4,20 @@
 
 <h1 align="center">AIRSTINT</h1>
 
+<p align="center"><i>Your hands are the wheel.</i></p>
+
 <p align="center"><b>A virtual racing wheel you drive with your hands in SteamVR.</b><br>
 Grab the wheel in the air with your VR controllers and play any racing game (arcade, sim, kart, truck) as if you had a real wheel and pedals. Built and tested with Valve Index controllers.</p>
+
+<!-- TODO(owner): demo GIF from docs/product/DEMO-GIF-PLAN.md -->
 
 <p align="center">
   <img src="docs/screenshots/drive.png" alt="The AIRSTINT Drive page" width="860">
 </p>
 
-> **Status: beta (v0.9.0).** AIRSTINT is a personal project that is being built in the open. It has been tested with Valve Index controllers, and a full F1 2013 drive with the steering-wheel input override has been completed. Expect rough edges, and read [Status and known limits](#status-and-known-limits) before relying on it.
+> **Status: beta (v0.9.1).** AIRSTINT is a personal project that is being built in the open. It has been tested with Valve Index controllers, and a full F1 2013 drive with the steering-wheel input override has been completed. Expect rough edges, and read [Status and known limits](#status-and-known-limits) before relying on it.
+
+**Download:** get `AIRSTINT-0.9.1.zip` from the [Releases page](https://github.com/NMabel/AIRSTINT/releases), unzip it anywhere, start SteamVR and open `AIRSTINT.exe` (details in [Getting started](#getting-started) below). The exe is not code-signed, so Windows SmartScreen may warn (More info > Run anyway); the zip's SHA-256 is in the release notes.
 
 ---
 
@@ -22,7 +28,7 @@ AIRSTINT puts a racing wheel in front of you in VR and turns your hands into the
 - A wheel appears in front of you in SteamVR. Squeeze both grips, turn your hands, and the wheel turns with them.
 - The controller **triggers** are your **pedals** (throttle and brake). Buttons, gear shifts and dials are mapped from any control on your controllers.
 - The game sees **a real racing wheel**, a virtual DirectInput wheel with pedals, buttons and force feedback, or an **Xbox controller**. Games that only support wheels work without changes.
-- Everything is set up in a desktop window. A panel in the SteamVR dashboard shows the same settings in the older layout (it is due a redesign).
+- Everything is set up in a desktop window. A panel in the SteamVR dashboard shows the same web page, so the headset and the desktop show the same settings.
 
 ## Goal
 
@@ -53,7 +59,7 @@ Steering range (lock to lock), centre dead zone, smoothing, virtual inertia and 
 <p align="center"><img src="docs/screenshots/feel.png" width="780" alt="Feel page"></p>
 
 ### Controls
-Thirty-two wheel buttons, gear up and down, the steering toggle and the axes, all assigned **by pointing at the control** you want on the controller diagram. There are two layers (**Normal** and **Shifted**) and saved profiles you can switch between. The page has four tabs: **Assign**, **Touch & press**, **Fingers** and **Hold the wheel**, described next.
+Thirty-two wheel buttons, gear up and down, the steering toggle and the axes, all assigned **by pointing at the control** you want on the controller diagram. There are two layers (**Normal** and **Shifted**) and saved profiles you can switch between. Profiles can be renamed (desktop window), duplicated, deleted (it asks first, and the last profile cannot be deleted), exported and imported. The page has four tabs: **Assign**, **Touch & press**, **Fingers** and **Hold the wheel**, described next.
 
 <p align="center"><img src="docs/screenshots/buttons.png" width="780" alt="Controls page"></p>
 
@@ -78,7 +84,7 @@ Choose exactly **what counts as holding the wheel**: a grip squeeze, a thumb res
 <p align="center"><img src="docs/screenshots/hold-the-wheel.png" width="780" alt="Hold the wheel page"></p>
 
 ### Settings
-Choose the game output (wheel, Xbox pad, both or none), check the wheel service, set the refresh rate of each surface (wheel in VR, VR panel, this window) and the display options, and see the Windows controller slots.
+Choose the game output (wheel, Xbox pad, both or none), check the wheel service, pick one **Power saving** choice (Full or 30 Hz) that sets the wheel in VR, the VR panel and this window together (the three separate rows are under **Advanced** if you want to mix them), set the display options, and see the Windows controller slots. **Something wrong?** has Copy diagnostics and Report on GitHub, an anonymous report that AIRSTINT never sends by itself.
 
 <p align="center"><img src="docs/screenshots/setup.png" width="780" alt="Settings page"></p>
 
@@ -92,7 +98,7 @@ Help for every page, with pictures, searchable from the window.
 ## Feature list
 
 **Steering and driving**
-- Steering angle from the position of your hands on the wheel, with adjustable lock to lock (10°–720° each way), dead zone and smoothing.
+- Steering angle from the position of your hands on the wheel, with adjustable steering range (10°–720° lock to lock), dead zone and smoothing.
 - Optional virtual wheel dynamics: inertia, release damping and resistance. It simulates response, not physical torque.
 - Hold or toggle grip, and a Recenter countdown that places the wheel where you are looking.
 - Neutral output whenever tracking is lost, controls are paused, the dashboard is open, or the app closes normally.
@@ -114,9 +120,10 @@ Help for every page, with pictures, searchable from the window.
 - **RPM lights** that follow the game's engine telemetry (F1 2013 and Live for Speed decoders).
 
 **Interface**
-- A desktop window with every page shown here, and a panel in the SteamVR dashboard (the older layout, due a redesign: it has no Help page, Drive log or press to bind). See [Theme](#theme).
+- A desktop window with every page shown here, and the same page in the SteamVR dashboard, drawn off-screen and shown to the headset. See [Theme](#theme).
 - A start-up animation with the AIRSTINT driver emblem, which can be skipped with a click, Space or Escape.
-- Each surface runs at its own refresh rate: the VR panel and wheel follow the headset, the desktop window follows the monitor, and each can be capped to 30 Hz.
+- One **Power saving** choice (Full or 30 Hz) sets the wheel in VR, the VR panel and the desktop window together. Full follows the headset and the monitor, except the VR panel, which is captured at up to 60 fps. The three can be mixed under Settings > Advanced.
+- Profiles can be renamed (in the desktop window), duplicated, deleted (it asks first, and the last profile cannot be deleted), exported and imported.
 
 ---
 
@@ -131,7 +138,7 @@ The look is a race-car dash, not a settings app. It follows four rules:
 
 | Token | Value | Used for |
 |---|---|---|
-| Carbon | `#040506` · `#0A0B0D` · `#111317` · `#191C21` · `#23272E` | Surfaces, darkest to lightest |
+| Dark base | `#040506` · `#0A0B0D` · `#111317` · `#191C21` · `#23272E` | Surfaces, darkest to lightest |
 | Silver | `#AEB7C4` | Key text and meter fill (the Centerline silver) |
 | White | `#F1F3F6` | Primary text and the primary key |
 | Go · Warn · Stop | `#3CDB82` · `#FFB224` · `#FF5247` | Lit status LEDs only |
@@ -151,7 +158,8 @@ Type is **Barlow Condensed** for titles and display text, **Barlow Semi Condense
                                      │
    bridge.py  (the loop) ─► wheel dynamics ─► virtual wheel (service) / Xbox pad
         │                                     └► haptics (force feedback)
-        ├─► overlay.py       SteamVR dashboard panel + flat wheel
+        ├─► web_panel_host.py  SteamVR dashboard panel (the web page)
+        ├─► overlay.py       flat wheel + start-up splash
         ├─► stereo_wheel.py  stereo 3D wheel with the room light
         └─► telemetry / game_telemetry.py  rev lights from the game
 
@@ -164,11 +172,11 @@ Type is **Barlow Condensed** for titles and display text, **Barlow Semi Condense
 | Steering and force feedback | `src/controls.py`, `src/wheel_dynamics.py`, `src/force_feedback.py`, `src/placement.py` |
 | Outputs | `src/wheel_service_client.py`, `wheel-service/`, `hidmaestro-probe/live-host/`, `src/xinput_reader.py` |
 | Desktop window | `src/launcher.py`, `web/`, `src/web_views.py` |
-| SteamVR dashboard panel | `src/carbon_dashboard.py`, `src/panel_ui.py`, `src/assign_page.py`, `src/overlay.py`, `src/gl_view.py`, `src/gpu_panel.py` |
+| SteamVR dashboard panel | `src/web_panel_host.py`, `src/web_panel.py`, `src/web_panel_view.py`, `src/panel_protocol.py`, `src/overlay.py` (wheel and splash) |
 | Wheel models | `src/mesh_import.py`, `src/mesh_render.py`, `src/rig.py`, `src/rig_motion.py`, `src/wheel_model.py`, `src/wheel_profile.py`, `src/wheel_viewer.py`, `src/stereo_wheel.py` |
 | Controller pictures | `src/controller_model.py`, `src/controller_outline.py` |
 | Startup and branding | `src/startup_intro.py`, `src/brand_motion.py`, `assets/branding/` |
-| Probes and checks | `scripts/input_probe.py`, `scripts/finger_probe.py`, `scripts/assign_probe.py`, `scripts/telemetry_probe.py`, `src/ffb_diagnostic.py` |
+| Checks | `src/ffb_diagnostic.py`, `tools/controller_report.py`, `src/diagnostics.py` (the anonymous report) |
 
 **Controller pictures come from your own SteamVR install.** The controller line art and hover regions in the Assign page are read at runtime from the SteamVR drivers' own files and cached on your computer. They are not shipped with AIRSTINT.
 
@@ -187,7 +195,7 @@ AIRSTINT is **portable**: unzip it anywhere you can write to (for example `C:\Ga
 5. In SteamVR open *Devices > Controller Input Binding > AIRSTINT* and reset to the default binding once, so SteamVR adopts the Index defaults.
 6. Check axes and buttons in Windows (`joy.cpl`, *AIRSTINT Wheel Controller*) before starting a game, then pick the wheel as the game's input.
 
-The detailed operating notes, including the first headset test, the wheel service and troubleshooting, are in [docs/OPERATIONS.md](docs/OPERATIONS.md). If something goes wrong, two logs next to the exe say why: `airstint-app.log` (the window, from the moment AIRSTINT opens, including crashes) and `airstint.log` (the controls, started afresh each time they start). When you report a bug, say what you did and what happened, and attach both logs.
+The detailed operating notes, including the first headset test, the wheel service and troubleshooting, are in [docs/OPERATIONS.md](docs/OPERATIONS.md). If something goes wrong, two logs next to the exe say why: `airstint-app.log` (the window, from the moment AIRSTINT opens, including crashes) and `airstint.log` (the controls, started afresh each time they start). When you report a bug, open **Settings > Something wrong? > Report on GitHub**: it copies an anonymous diagnostics report (versions, settings and the end of the logs, with your user name, computer name, folders and addresses removed) and opens a pre-filled bug report. Nothing is sent until you press Submit. Say what you did and what happened.
 
 ### Build and run from source
 
@@ -201,10 +209,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\build\release.ps1
 # Run from source
 $env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = 'true'
 pip install -r requirements.txt
-python src/launcher.py    # the desktop app (--classic opens the older Tk window)
+python src/launcher.py    # the desktop app (the web window; the old Tk window was removed)
 ```
 
-The wheel host and service need the .NET 10 SDK to build. The optional Xbox-pad output needs [ViGEmBus](https://github.com/nefarius/ViGEmBus), which its author has retired; it still works but gets no updates.
+The wheel host and service need the .NET 10 SDK to build (installed on your PATH, or placed in `hidmaestro-probe\dotnet`). The optional Xbox-pad output needs [ViGEmBus](https://github.com/nefarius/ViGEmBus), which its author has retired; it still works but gets no updates.
 
 ### Tests
 
@@ -216,12 +224,14 @@ python -m unittest discover -s tests -t .
 
 ## Status and known limits
 
+AIRSTINT.exe is **not code-signed** yet, so Windows SmartScreen may say "Windows protected your PC". Choose *More info > Run anyway*, and compare the zip's SHA-256 with the one in the release notes.
+
 - Tested with Valve Index controllers; a full F1 2013 drive has been completed. Other games and controllers have not been tested.
 - A hard press also fires the light click unless the *Light vs hard wait* setting is on.
 - The 3D wheel reads its profile when a model loads, so restart the controls to see profile changes.
 - Live for Speed rev lights follow LFS's documented format but have not been proven against a capture.
-- The desktop window is the web window. The in-headset (SteamVR dashboard) panel is the older Carbon layout and is due a redesign; it lacks Help, the Drive log and press to bind.
-- This is a beta (v0.9): expect rough edges, and please report them on the Issues page.
+- The desktop window and the SteamVR dashboard panel are the same web page. The panel is captured only while the dashboard is open, at most 60 fps. The headset session with real controllers is still to be checked.
+- This is a beta (v0.9.1): expect rough edges, and please report them on the Issues page.
 
 ## Other controllers
 
@@ -244,7 +254,7 @@ Bug reports, ideas and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIB
 ## Credits and notes
 
 - Built by Mabel with Claude (Anthropic) as a coding partner.
-- If AIRSTINT is useful to you, you can support its development on Ko-fi: [ko-fi.com/nmabel](https://ko-fi.com/nmabel) (also from the Support button in the app's Settings). Support is optional: the app is free and stays free.
+- If AIRSTINT is useful to you, you can support its development on Ko-fi: [ko-fi.com/nmabel](https://ko-fi.com/nmabel) (also from the Support button in the app's Settings). Support is optional.
 - Fonts: Barlow, SIL Open Font License.
 - Valve, SteamVR and Index are trademarks of Valve Corporation. AIRSTINT is an independent project and is not affiliated with Valve, Logitech or any game publisher.
 - No wheel model is included for download. The built-in wheel is drawn by the app, and you load your own `.glb` or `.obj` file for a custom one.

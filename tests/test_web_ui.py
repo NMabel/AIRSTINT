@@ -6,7 +6,7 @@ from pathlib import Path
 
 import panel_ui
 import web_ui
-from test_slipstream_ui import model
+from model_helper import model
 
 
 def assigned(m):
@@ -107,6 +107,25 @@ class SupportLinkTests(unittest.TestCase):
         script = (Path(web_ui.__file__).resolve().parent.parent / 'web' / 'settings.js').read_text(encoding='utf-8')
         self.assertIn("send('open_kofi')", script)
 
+    def test_the_startup_animation_overlay_switch_and_script_are_on_the_page(self):
+        web = Path(web_ui.__file__).resolve().parent.parent / 'web'
+        page = (web / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('id="splash"', page)
+        self.assertIn('data-tog="intro"', page)
+        self.assertIn('src="splash.js"', page)
+        self.assertIn("airstint.intro", page)                                      # the early-paint mirror, so "off" never flashes
+        self.assertTrue((web / 'splash.js').is_file() and (web / 'splash.css').is_file())
+        self.assertIn('Splash.start()', (web / 'boot.js').read_text(encoding='utf-8'))
+
+
+class NoControllersLineTests(unittest.TestCase):
+    def test_the_drive_page_says_no_controllers_when_both_hands_are_missing(self):
+        root = Path(web_ui.__file__).resolve().parent.parent / 'web'
+        page = (root / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('id="noCtl" hidden>No controllers found. Turn them on and check SteamVR is running.</p>', page)
+        script = (root / 'drive.js').read_text(encoding='utf-8')
+        self.assertIn("$('#noCtl').hidden = !(s.run && s.tele.l !== 'go' && s.tele.r !== 'go');", script)
+
 
 class ServerTests(unittest.TestCase):
     def setUp(self):
@@ -199,3 +218,18 @@ class ServerTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class IntroSwitchTests(unittest.TestCase):
+    def test_the_page_is_told_before_it_draws_when_the_intro_is_off(self):
+        import urllib.request
+        for on, expected in ((True, False), (False, True)):
+            ui = web_ui.WebUi()
+            ui.intro_on = lambda on=on: on
+            url = ui.start()
+            try:
+                html = urllib.request.urlopen(url + 'index.html', timeout=5).read().decode('utf-8')
+            finally:
+                ui.stop()
+            self.assertEqual('window.__introOff = true' in html, expected)
+            self.assertIn('!window.__introOff', html)

@@ -18,11 +18,13 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import drive_state
 import panel_ui
+import ui_shared
 
 TICK_MS = 40                                       # how often the launcher hands the page a fresh state
 MAX_ACTION = 200
-EXTRA_ACTIONS = {'start', 'stop', 'stop_all', 'open_tester', 'open_kofi', 'check', 'log', 'joy', 'model', 'model_clear', 'profile_import', 'profile_export', 'welcome_open',
+EXTRA_ACTIONS = {'start', 'stop', 'stop_all', 'open_tester', 'open_kofi', 'diag_copy', 'diag_issue', 'check', 'log', 'joy', 'model', 'model_clear', 'profile_import', 'profile_export', 'welcome_open',
                  'welcome_finish'}                 # desktop commands the page may press besides the panel's own actions
 SERVICE_ACTIONS = {'svc:' + op for op in ('start', 'stop', 'restart', 'allow', 'auto', 'follow')}   # the wheel service card on Settings
 TYPES = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -45,23 +47,19 @@ def valid_action(action):
 
 def snapshot(model, assets=None):
     """Everything the Drive page shows, from the same panel model the Tk windows draw (so both always agree)."""
-    import carbon_dashboard as cd
     import controls
-    import slipstream_ui as su
-    import window_layout
-    model = su._previewed(model)
-    panel = su.SlipPanel(model, dry=True)
-    tone, eyebrow, title, sub = panel._state()
+    model = drive_state.previewed(model)
+    tone, eyebrow, title, sub = drive_state.hero_state(model)
     if title == 'Output live' and sub.startswith('Game output is off'):
         title, sub = 'Controls live', 'Game output is off (Settings > Game output). Everything here still works.'
     s = model['s']
     half = max(1., float(s['steering_range']))
-    angle = cd.shown_angle(model)
-    held = bool(window_layout.neutral_state(model)) or not model.get('run')
+    angle = ui_shared.shown_angle(model)
+    held = bool(ui_shared.neutral_state(model)) or not model.get('run')
     hands = max(-1., min(1., angle / half))
     throttle, brake = (max(0., min(1., float(model.get(k) or 0))) for k in ('throttle', 'brake'))
-    lights = dict(panel.status_items())
-    out_name = next(name for name, _ in panel.status_items()[2:3])
+    lights = dict(drive_state.status_items(model))
+    out_name = next(name for name, _ in drive_state.status_items(model)[2:3])
     key, _low, _high, _step, count = panel_ui.meter_info('vib')
     store = s.get('input_profiles') or {}
     profile = 'Profile'
@@ -79,7 +77,7 @@ def snapshot(model, assets=None):
         'throttle': round(throttle, 3), 'brake': round(brake, 3), 'swap': bool(s.get('swap_pedals')),
         'game': {'held': held, 'steer': 0. if held else round(controls.response(hands, float(s['deadzone']), s.get('steer_curve', 'linear'), s.get('curve_points')), 3),
                  'throttle': 0. if held else round(throttle, 3), 'brake': 0. if held else round(brake, 3)},
-        'buttons': {'used': sorted(panel._numbers_in_use()), 'pressed': sorted(int(n) for n in (model.get('game_buttons') or ()))},
+        'buttons': {'used': sorted(drive_state.numbers_in_use(model)), 'pressed': sorted(int(n) for n in (model.get('game_buttons') or ()))},
         'tele': {'l': lights.get('L'), 'r': lights.get('R'), 'out': lights.get(out_name), 'out_name': out_name, 'forces': lights.get('Forces')},
         'quick': {'wheel_visible': bool(s.get('wheel_visible', True)), 'mode': s.get('mode', 'hold'),
                   'vib': {'lit': panel_ui.meter_lit('vib', s[key]), 'count': count}},
@@ -87,7 +85,7 @@ def snapshot(model, assets=None):
     }
     if assets is not None:
         import web_views
-        state.update(web_views.build(model, panel, assets))
+        state.update(web_views.build(model, assets))
     return state
 
 
@@ -101,6 +99,7 @@ class WebUi:
         self.latest, self.version, self.stopping = b'null', 0, False
         self.actions = queue.Queue()
         self.assets = {}                                  # name -> (key, png bytes): pictures the pages ask for (img/<name>)
+        self.intro_on = lambda: True                      # False when the start-up animation is switched off in Settings
         self.model_path = lambda: ''                     # where the wheel model file is, for the 3D view (model.glb)
         self.hub = None                                   # the telemetry hub whose frames /api/live streams
         self.server = None
@@ -206,7 +205,10 @@ class _Handler(BaseHTTPRequestHandler):
         path = self.owner.dirs[folder] / (name or 'index.html')
         if not path.is_file() or path.suffix not in TYPES:
             return self._send(404)
-        self._send(200, path.read_bytes(), TYPES[path.suffix])
+        body = path.read_bytes()
+        if path.name == 'index.html' and not self.owner.intro_on():            # the start-up animation is switched off: say so before the page draws anything (no flash on a first load)
+            body = body.replace(b'<head>', b'<head><script>window.__introOff = true;</script>', 1)
+        self._send(200, body, TYPES[path.suffix])
 
     def do_POST(self):
         if self._route() != 'api/action':
@@ -301,6 +303,7 @@ def attach(app, window=True):
     ui.hub = app.hub
     app.hub.start_thread()                            # every frame, not only the newest one per tick
     ui.model_path = lambda: str(app.local_settings().get('wheel_model') or '')
+    ui.intro_on = lambda: bool(app.local_settings().get('intro', True))
 
     def tick():
         if getattr(app, 'closing', False):

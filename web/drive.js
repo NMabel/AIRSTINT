@@ -46,7 +46,14 @@
     const hero = $('#hero');
     hero.dataset.state = s.hero.tone === 'warn' ? (s.paused ? 'paused' : 'released') : s.hero.tone === 'go' ? 'live' : 'stopped';
     setText($('#heroEye'), s.hero.eyebrow); setText($('#heroTitle'), s.hero.title); setText($('#heroSub'), s.hero.sub);
+    const hl = $('#heroHands');
+    if (hl) {
+      const hands = [s.tele.l === 'go' ? 'L' : '', s.tele.r === 'go' ? 'R' : ''].filter(Boolean);
+      setText(hl, !s.run ? '' : `Hands tracked: ${hands.length ? hands.join(' + ') : 'none'}`);
+      hl.hidden = !s.run;
+    }
     $('#pauseBtn').hidden = !s.run; $('#stopBtn').hidden = !s.run; $('#actsSep').hidden = !s.run;
+    $('#noCtl').hidden = !(s.run && s.tele.l !== 'go' && s.tele.r !== 'go');      // both hands 'not tracked' (same test as the title-bar dots in core.js)
     setText($('#pauseBtn span'), s.paused ? 'Resume' : 'Pause');
     $('#pauseBtn').classList.toggle('warn', !!s.paused);
     const rec = $('#recenterBtn').lastChild;
@@ -204,15 +211,15 @@
           g.strokeStyle = (f === .5 && labels.centre) || f === 1 && !labels.centre ? 'rgba(174,183,196,.28)' : 'rgba(174,183,196,.1)';
           g.setLineDash(f === .5 && labels.centre ? [4, 5] : []); g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.setLineDash([]);
         }
-        g.fillStyle = dim; g.textAlign = side === 'right' ? 'left' : 'right'; g.fillText(labels.text[i], side === 'right' ? x1 + 8 : x0 - 8, y);
+        g.fillStyle = dim; g.textAlign = side === 'right' ? 'left' : 'right'; g.fillText(labels.text[i], side === 'right' ? x1 + 8 : x0 - 8, y + (labels.nudge ? labels.nudge[i] : 0));
       });
     };
     if (coupled) {
       lane(sY0, sY1, [0, .5, 1], { centre: true, text: ['100', '50', '0'] });                      // pedals, left
       lane(sY0, sY1, [0, .5, 1], { centre: true, text: ['+100', '0', '−100'] }, 'right');         // steering, right
     } else {
-      lane(sY0, sY1, [0, .5, 1], { centre: true, text: ['+100', '0', '−100'] });
-      lane(pY0, pY1, [0, .5, 1], { centre: false, text: ['100', '50', '0'] });
+      lane(sY0, sY1, [0, .5, 1], { centre: true, text: ['+100', '0', '−100'], nudge: [0, 0, -7] });       // inner end labels nudged away from the gap so they never touch
+      lane(pY0, pY1, [0, .5, 1], { centre: false, text: ['100', '50', '0'], nudge: [7, 0, 0] });
     }
     // time grid
     const step = winSec <= 10 ? 1 : winSec <= 30 ? 5 : 10;

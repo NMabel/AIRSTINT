@@ -62,4 +62,4 @@ SHA-256 (AIRSTINT-0.9.0.zip): 4F24BF1DB0842684714D753AD164393D0D6109D7A00CCD9882
 
 AIRSTINT is free software under GPL-3.0. Third-party parts are listed in `THIRD-PARTY-NOTICES.md`.
 
-If you like it, you can support it on Ko-fi: https://ko-fi.com/nmabel. This is optional. The app is free and stays free.
+If you like it, you can support AIRSTINT on Ko-fi: https://ko-fi.com/nmabel. Support is optional.

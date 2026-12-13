@@ -33,7 +33,7 @@ class FakeOverlay:
     angles = []
     pictures = []
     widths = []
-    def __init__(self,*args): self.closed=False
+    def __init__(self,*args,**kwargs): self.closed=False
     def actions(self): return []
     def dashboard_visible(self): return self.dashboard
     def render(self,*args,**kwargs): self.angles.append(args[0])

@@ -199,7 +199,7 @@ class Renderer(threading.Thread):
             from PIL import Image
             if self._hwnd:                                   # straight into the window: no copy back, no picture to convert, vsync'd
                 try:
-                    from gl_view import WglSurface
+                    from wgl_surface import WglSurface
                     surface = WglSurface(self._hwnd)
                     ctx = moderngl.create_context(require=330)
                     self.mode = 'window'
@@ -348,7 +348,7 @@ class Renderer(threading.Thread):
 
 # ---------------------------------------------------------------------------------------------- the window
 # True while the inspector window has the keyboard focus. The launcher's own panel waits for the display on the very same thread that handles
-# the inspector's mouse, so while you are looking around here it draws only now and then (see airstint_ui.Panel.draw_gpu).
+# the inspector's mouse, so while you are looking around here it draws only now and then.
 FOCUSED = False
 class Inspector:
     """The Tk window. `model` is the launcher's WheelModel (fitted mesh, rig, real_diameter, rev, name)."""

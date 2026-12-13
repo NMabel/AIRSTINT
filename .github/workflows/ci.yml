@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    name: Unit tests (Windows, Python 3.12)
+    runs-on: windows-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install runtime dependencies
+        run: pip install -r requirements.txt
+        env:
+          # Same as README "Run from source": skip the ViGEmBus driver install on the runner.
+          VGAMEPAD_SKIP_VIGEMBUS_INSTALL: 'true'
+
+      # Same command as README "Tests". tests/__init__.py puts src/, scripts/ and tests/ on sys.path.
+      # Tests that need SteamVR or a GPU skip themselves.
+      - name: Run tests
+        run: python -m unittest discover -s tests -t .

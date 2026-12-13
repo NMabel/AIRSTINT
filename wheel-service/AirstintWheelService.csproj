@@ -5,6 +5,9 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <AssemblyName>AirstintWheelService</AssemblyName>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+    <PathMap>$(MSBuildProjectDirectory)=C:\AIRSTINT\wheel-service</PathMap>
   </PropertyGroup>
   <ItemGroup><PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.0" /></ItemGroup>
   <ItemGroup><Compile Remove="DirectInputCheck/**/*.cs" /></ItemGroup>

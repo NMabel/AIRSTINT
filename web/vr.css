@@ -1,0 +1,94 @@
+/* Headset-only additions (html.vr). Loaded on every page, but every rule is scoped to html.vr so the desktop is unchanged. */
+
+/* Invisible click areas for small controls in the headset (laser pointing).
+   Each ::after is transparent and takes no space; the visible element is not resized or moved.
+   Hit box height reaches 56px: inset-block = ceil((56 - height) / 2). Sideways growth is only used where the control has room. */
+
+html.vr .nav a,
+html.vr .seg button,
+html.vr .sw { position: relative; }
+
+html.vr .btn,
+html.vr .chip,
+html.vr .meter .mb,
+html.vr .stp .mb,
+html.vr .meter .ticks,
+html.vr .curve-tools button,
+html.vr .profile-btn,
+html.vr .icon-btn,
+html.vr .search-btn { position: relative; }
+
+/* 42px nav link, stacked with 2px gaps: vertical growth only */
+html.vr .nav a::after { content: ''; position: absolute; inset: -7px 0; }
+
+/* 36px button */
+html.vr .btn::after { content: ''; position: absolute; inset: -10px 0; }
+
+/* 30px small button, quick-help button */
+html.vr .btn.sm::after,
+html.vr .btn.qh::after { content: ''; position: absolute; inset: -13px 0; }
+
+/* 32px steppers (meter and stepper +/- buttons), tight row: vertical only */
+html.vr .meter .mb::after,
+html.vr .stp .mb::after { content: ''; position: absolute; inset: -12px 0; }
+
+/* 22px tick bar */
+html.vr .meter .ticks::after { content: ''; position: absolute; inset: -17px 0; }
+
+/* 30px segmented control buttons, packed row: vertical only */
+html.vr .seg button::after { content: ''; position: absolute; inset: -13px 0; }
+
+/* Switch 44x24. ::after is the knob, so the hit area lives on ::before (its existing hit rule is replaced here). */
+html.vr .sw::before { content: ''; position: absolute; top: -16px; bottom: -16px; left: -6px; right: -6px; }
+
+/* 26px chip, wrapping rows with 6px gaps: vertical only */
+html.vr .chip::after { content: ''; position: absolute; inset: -15px 0; }
+
+/* 28px curve tool buttons, 6px gaps: vertical only */
+html.vr .curve-tools button::after { content: ''; position: absolute; inset: -14px 0; }
+
+/* 34px header buttons */
+html.vr .profile-btn::after,
+html.vr .icon-btn::after,
+html.vr .search-btn::after { content: ''; position: absolute; inset: -11px 0; }
+
+/* 24px wheel control spots (absolutely positioned already, centred by translate) */
+html.vr .hs::after { content: ''; position: absolute; inset: -16px -8px; }
+
+/* 12px tag dots in the 3D tag layer (absolutely positioned already) */
+html.vr .tags3d .hs.tg::after { content: ''; position: absolute; inset: -22px -10px; border-radius: 0; }
+
+/* helper buttons */
+html.vr .vr-helper{display:flex;gap:8px;align-items:center;z-index:30}
+html.vr .vr-helper[hidden]{display:none}
+html.vr .vr-h-btn{height:56px;min-height:56px;min-width:64px;padding:0 18px;font-size:16px}
+html.vr .vr-orbit{position:absolute;right:12px;bottom:12px;flex-wrap:wrap;justify-content:flex-end;max-width:360px}
+html.vr .vr-nudge{flex-direction:column;align-items:stretch;gap:8px;margin-top:10px}
+html.vr .vr-nudge .vr-row{display:flex;gap:8px;align-items:center}
+html.vr .vr-lab{flex:1;color:var(--dim);font:600 14px/1 var(--f-semi);text-align:center}
+html.vr .vr-look{justify-content:center;margin-top:8px}
+html.vr .vr-pager{justify-content:space-between;margin-top:10px}
+html.vr .vr-pal-list{list-style:none;margin:8px 0 0;padding:0}
+html.vr .vr-pal-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;padding:0 16px;border-radius:9px;color:var(--silver);cursor:pointer}
+html.vr .vr-pal-list li:hover{background:var(--s4);color:var(--white)}
+
+/* Headset: no clickable Ko-fi link, and small text is raised to at least 14px (desktop unchanged) */
+html.vr .kofi-link { display: none; }
+html.vr .tele span,
+html.vr .tele .t-txt,
+html.vr .icon-btn .d-txt,
+html.vr .icon-btn .d-badge,
+html.vr .nav .foot .row,
+html.vr .nav .foot button { font-size: 14px; }
+
+/* Drive fits one 1920x1080 headset page without scrolling: shorter graph, tighter rows */
+html.vr .page[data-page=drive] .log-plot { min-height: 140px; }
+html.vr .page[data-page=drive] { gap: 12px; }
+html.vr .page[data-page=drive] .drive-bottom { gap: 12px; }
+html.vr .page[data-page=drive] .drive-bottom .set { padding: 4px 0; }
+html.vr .page[data-page=drive] .drive-bottom .set .lab small { display: none; }
+html.vr .page[data-page=drive] .drive-bottom .btngrid i { height: 28px; }
+/* Drive must fit the 1080 px headset canvas with no scrolling: a slightly smaller dial frees about 45 px */
+html.vr .page[data-page=drive] .gauge { width: clamp(300px, 48vh, 620px); }
+/* no keyboard in the headset: renaming a profile needs typing, so only the desktop window offers it */
+html.vr [data-prof-ren] { display: none; }

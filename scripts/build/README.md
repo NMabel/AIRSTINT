@@ -1,0 +1,16 @@
+# AIRSTINT build and public update tools
+
+Double-click these files from this folder. Each keeps its window open and reports success or failure.
+
+- **0-Build-EXE.bat** runs the full test suite, builds the current working tree, replaces the project-root `AIRSTINT.exe`, and checks it matches the build output.
+- **1-Build-ZIP.bat** runs the full test suite, rebuilds the EXE and wheel service, replaces `.build\release\AIRSTINT-<version>.zip`, verifies its SHA-256 and checks required files and user-data exclusions. The matching `.sha256` file and the checksum line in the version's release notes are updated. This does not upload anything.
+- **2-Publish-Public.bat** requires a clean Git working tree and uses the current committed HEAD. It runs the full tests, creates a filtered public snapshot, clones `NMabel/AIRSTINT` main, checks for private paths, and shows the public diff, including files removed from the snapshot. Type `PUBLISH` only after reviewing the diff to commit and push it. It does not create a release, upload a zip or push the private repository. Review folders are under `.build\public-update-*`.
+- **3-Upload-Release.bat** checks the existing ZIP and checksum, then offers to upload assets to an existing release or create a pre-release or release. It asks for a tag and an optional Markdown notes file, displays the action and asks for confirmation. It uploads the ZIP and checksum and verifies the assets on GitHub. It does not update public source code or rebuild the ZIP.
+
+For a complete release, use the numbered order. Step 0 is optional because step 1 also builds the EXE. After step 1, commit approved source and release-note changes before step 2: the public update requires a clean tree and publishes the committed snapshot.
+
+Requirements: Windows, Git, GitHub CLI authenticated for `NMabel/AIRSTINT`, Python build environment in `.build\venv`, .NET SDK and the project's build dependencies. For the first build, run `powershell -NoProfile -ExecutionPolicy Bypass -File scripts\build\build.ps1` to create the environment. A working headset is needed for the final VR check. These checks cannot prove the application is bug-free.
+
+Before release, check version, changelog, README and release notes. Test the extracted ZIP on Windows and in a headset, verify its hash, then use 3-Upload-Release.bat or create the intended GitHub release separately. `release.ps1` replaces the ZIP for the current version. 3-Upload-Release.bat does not overwrite existing GitHub assets with the same names.
+
+Underlying scripts: `build.ps1`, `release.ps1`, `prepare-public-repo.ps1`, `checked-build.ps1`, and `publish-public.ps1`. The release documentation in `docs\dev` includes historical version-specific instructions.

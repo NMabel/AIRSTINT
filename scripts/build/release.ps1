@@ -35,5 +35,15 @@ if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path (Join-Path $out '*') -DestinationPath $zip
 $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash
 "$hash  AIRSTINT-$version.zip" | Set-Content -LiteralPath "$zip.sha256" -Encoding ASCII
+$notes = Join-Path $project "docs\releases\RELEASE-NOTES-$version.md"
+if (Test-Path -LiteralPath $notes) {
+    $text = [IO.File]::ReadAllText($notes)
+    $pattern = '(?m)^(SHA-256 \(AIRSTINT-' + [regex]::Escape($version) + '\.zip\):[ \t]*)(?:TO BE FILLED BY release\.ps1|[0-9A-Fa-f]{64})[ \t]*\r?$'
+    if ([regex]::IsMatch($text, $pattern)) {
+        $text = [regex]::Replace($text, $pattern, { param($m) $m.Groups[1].Value + $hash })
+        [IO.File]::WriteAllText($notes, $text, (New-Object Text.UTF8Encoding($false)))
+        Write-Host "Filled the SHA-256 in $notes."
+    } else { throw "No matching SHA-256 line in $notes; update the release notes before publishing." }
+}
 Write-Host "Release zip: $zip"
 Write-Host "SHA-256: $hash"

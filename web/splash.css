@@ -1,0 +1,12 @@
+/* Startup intro: the AIRSTINT driver emblem and wordmark (port of brand_motion.py). Hidden unless html.splash-on is set early in index.html. */
+#splash{display:none;position:fixed;inset:0;z-index:9999;background:#080A0E;overflow:hidden;cursor:default}
+html.splash-on #splash{display:block}
+#splash.sp-done{display:none!important}
+.sp-stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;margin:-360px 0 0 -640px;transform-origin:50% 50%;will-change:transform,opacity}
+.sp-badge{position:absolute;left:240px;top:248px;width:224px;height:224px;opacity:0}
+.sp-word{position:absolute;left:512px;top:301.1px;width:528px;height:117.8px;opacity:0;
+  -webkit-mask:url(brand/wordmark-mask.png) 0 0/100% 100% no-repeat;mask:url(brand/wordmark-mask.png) 0 0/100% 100% no-repeat}
+.sp-text{position:absolute;inset:0;background:#F0F3FA}
+.sp-blur{position:absolute;inset:0;filter:blur(7px)}
+.sp-bar{position:absolute;inset:0;background:#fff;opacity:.353}
+#splash.sp-skip{transition:opacity .25s ease-out;opacity:0}

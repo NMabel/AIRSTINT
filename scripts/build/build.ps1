@@ -11,8 +11,9 @@ $previousSkip = $env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL
 try {
     $env:VGAMEPAD_SKIP_VIGEMBUS_INSTALL = 'true'
     $dotnet = Join-Path $project 'hidmaestro-probe\dotnet\dotnet.exe'
+    if (-not (Test-Path -LiteralPath $dotnet)) { $found = Get-Command dotnet -ErrorAction SilentlyContinue; if ($found) { $dotnet = $found.Source } }   # a public clone has no local SDK folder: use the installed .NET 10 SDK
     $wheelHost = Join-Path $project 'hidmaestro-probe\live-host\live-host.csproj'
-    if (-not (Test-Path -LiteralPath $dotnet)) { throw 'Local .NET 10 SDK is required to build the HIDMaestro wheel host.' }
+    if (-not (Test-Path -LiteralPath $dotnet)) { throw 'The .NET 10 SDK is required to build the HIDMaestro wheel host (install it, or put it in hidmaestro-probe\dotnet).' }
     & $dotnet build $wheelHost --configuration Release
     if ($LASTEXITCODE -ne 0) { throw 'HIDMaestro wheel host build failed.' }
     & $python -m pip install -r (Join-Path $project 'requirements-build.txt')

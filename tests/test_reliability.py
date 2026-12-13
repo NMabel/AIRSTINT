@@ -150,16 +150,6 @@ class StartingIsNotAWarningTests(unittest.TestCase):
         self.assertTrue(status)
         self.assertIsNone(starting)
 
-    def test_the_drive_page_says_starting_not_attention(self):
-        import carbon_dashboard as cd
-        import slipstream_ui as su
-        m = cd.default_model(run=False, starting='Waiting for SteamVR | open SteamVR to continue automatically')
-        panel = su.SlipPanel(m, dry=True)
-        tone, eyebrow, title, sub = panel._state()
-        self.assertEqual((tone, eyebrow, title), (None, 'Starting', 'Starting the controls'))
-        m = cd.default_model(run=False, status='Could not prepare controls | x')
-        self.assertEqual(su.SlipPanel(m, dry=True)._state()[0], 'warn')
-
 
 class LongArgumentTests(unittest.TestCase):
     def test_many_profiles_go_in_a_file_and_the_bridge_reads_it_back(self):

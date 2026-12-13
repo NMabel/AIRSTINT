@@ -253,7 +253,7 @@
       ['Grip hard squeeze', 'How hard the grip is squeezed to count as a hard squeeze.', `<div class="bars">${bars([1, 3], 'grip_hard', t)}</div>`, tstepper(c, 'grip_hard', `${pct(t.grip_hard)} %`)],
       ['Squeeze tap time', 'Release a hard squeeze within this time to fire the tap input.', '<div class="hint">Used by Grip tap, often set to the gear paddles</div>', tstepper(c, 'tap_ms', `${t.tap_ms} ms`)],
       ['Light vs hard wait', 'For pad clicks and finger curls: wait this long before the light input fires.', '<div class="hint">Off fires the light input at once</div>', tstepper(c, 'hard_settle_ms', t.hard_settle_ms ? `${t.hard_settle_ms} ms` : 'Off')],
-      ['Thumbstick dead zone', 'How far an analog thumbstick must move before the game sees it. Stops a stick resting a little off centre from drifting.', '<div class="hint">Applies to sticks set to analog axes</div>', tstepper(c, 'stick_dead', t.stick_dead ? `${pct(t.stick_dead)} %` : 'Off')],
+      ['Thumbstick dead zone (ignores drift)', 'How far an analog thumbstick must move before the game sees it. Stops a stick resting a little off centre from drifting.', '<div class="hint">Applies to sticks set to analog axes</div>', tstepper(c, 'stick_dead', t.stick_dead ? `${pct(t.stick_dead)} %` : 'Off')],
       ['Pad slide step', 'How far a thumb slides on the pad for one step.', '<div class="hint">Turns a dial like a scroll wheel</div>', tstepper(c, 'slide_step', `${Math.round(2 / t.slide_step)} / pad`)]
     ];
     setHTML($('#ctl-touch'), rows.map(r => `<div class="r"><div><div class="lab">${esc(r[0])}</div><div class="hint">${esc(r[1])}</div></div>${r[2]}${r[3]}</div>`).join(''));
@@ -365,12 +365,35 @@
     const P = s.profiles;
     const cards = P.list.map(p => `<div class="card prof-card${p.active ? ' on' : ''}"><div class="eyebrow" style="color:${p.active ? 'var(--go)' : ''}">${p.active ? 'Active' : p.default ? 'Default profile' : 'Saved profile'}</div><h3>${esc(p.name)}</h3>
       <p class="hint" style="margin:8px 0 0">${p.size ? `${p.size} cm wheel · ${p.lock}° lock to lock` : ''}</p><p class="hint" style="margin:4px 0 14px">${p.bindings} controls bound</p>
-      <div class="row" style="gap:8px"><button class="btn${p.active ? ' on' : ''}" data-act="profile:use:${p.i}"${p.active ? ' disabled' : ''}>${p.active ? 'In use' : 'Use'}</button><button class="btn" data-act="profile:copy:${p.i}"${P.full ? ' disabled' : ''}>Duplicate</button></div></div>`).join('');
+      <div class="row" style="gap:8px"><button class="btn${p.active ? ' on' : ''}" data-act="profile:use:${p.i}"${p.active ? ' disabled' : ''}>${p.active ? 'In use' : 'Use'}</button><button class="btn" data-act="profile:copy:${p.i}"${P.full ? ' disabled' : ''}>Duplicate</button></div>
+      <div class="row" style="gap:8px;margin-top:8px"><button class="btn prof-rename" data-prof-ren="${p.i}">Rename</button><button class="btn prof-delete" data-prof-del="${p.i}"${P.list.length < 2 ? ' disabled title="The last profile cannot be deleted"' : ''}>Delete</button></div></div>`).join('');
     const side = `<div class="card"><div class="card-h"><h2>What a profile saves</h2></div>${['Wheel size and position', 'Steering feel', 'Controls', 'Touch, press and hold rules', 'Game output'].map(n => `<div class="row" style="gap:10px;padding:6px 0"><i class="led go"></i><span>${n}</span></div>`).join('')}
       <div class="row" style="gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn primary" data-act="profile:new"${P.full ? ' disabled' : ''}>New from current</button><button class="btn" data-act="profile_import"${P.full ? ' disabled' : ''}>Import</button><button class="btn" data-act="profile_export">Export active</button></div>
       <p class="hint" style="margin:12px 0 0">Output changes apply when controls restart.</p></div>`;
     setHTML($('#ctl-profiles'), `<div class="profiles"><div class="pgrid">${cards}</div>${side}</div>`);
   }
+
+  /* rename and delete: the page asks for a name or a confirmation, then presses profile:rename:<number>:<name> or profile:delete:<number> */
+  $('#ctl-profiles').addEventListener('click', e => {
+    const ren = e.target.closest('[data-prof-ren]'), del = e.target.closest('[data-prof-del]');
+    const P = S && S.profiles, btn = ren || del;
+    if (!btn || !P || btn.disabled) return;
+    const p = P.list[+(ren ? btn.dataset.profRen : btn.dataset.profDel)]; if (!p) return;
+    if (del) return Dialogs.ask({
+      eyebrow: 'This cannot be undone', title: `Delete "${p.name}"?`,
+      body: `<p class="hint" style="font-size:15px;margin:0 0 10px">Its saved bindings, feel and wheel settings are removed.${p.active ? ' It is in use now, so the default profile is loaded instead.' : ''}</p><p class="hint" style="font-size:15px;margin:0">Use Export first if you want to keep a copy.</p>`,
+      ok: 'Delete profile', onOk: () => send(`profile:delete:${p.i}`)
+    });
+    Dialogs.ask({
+      eyebrow: 'Profile', title: 'Rename profile',
+      body: `<input id="profName" type="text" maxlength="40" value="${esc(p.name)}" aria-label="Profile name" style="width:100%;box-sizing:border-box;padding:12px 14px;font:inherit;font-size:16px;color:var(--text,#F1F3F6);background:#0A0B0D;border:1px solid var(--line,#2A2E35);border-radius:10px">`,
+      ok: 'Rename', onOk: scrim => {
+        const name = $('#profName', scrim).value.trim();
+        if (!name || name === p.name) return;
+        send(`profile:rename:${p.i}:${name}`);
+      }
+    });
+  });
 
   /* ---------- the page ---------- */
   let paneShown = null;

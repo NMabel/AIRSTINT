@@ -1,0 +1,11 @@
+# Labels used by the issue templates in .github/ISSUE_TEMPLATE/.
+# Applied by hand with gh label create (see docs/dev/RELEASE-PLUMBING.md). Not synced by a workflow.
+- name: bug
+  color: d73a4a
+  description: Something in AIRSTINT does not work as expected
+- name: controller
+  color: 1d76db
+  description: A VR controller works, partly works or does not work with AIRSTINT
+- name: game
+  color: 0e8a16
+  description: How AIRSTINT works with a specific game

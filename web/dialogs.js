@@ -36,6 +36,17 @@ const Dialogs = (() => {
     m.style.left = Math.max(8, Math.min(r.right - a.left - m.offsetWidth, a.width - m.offsetWidth - 8)) + 'px';
     if (anchor.id === 'profileBtn') m.style.left = Math.max(8, r.left - a.left) + 'px';
     m.style.top = (r.bottom - a.top + 6) + 'px';
+    /* ArrowUp / ArrowDown move through the items of a menu (Home and End jump to the ends); Tab is kept inside by the trap above */
+    m.addEventListener('keydown', e => {
+      if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+      const items = $$(FOCUSABLE, m).filter(x => x.offsetParent !== null);
+      if (!items.length) return;
+      e.preventDefault();
+      const at = items.indexOf(document.activeElement);
+      const next = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
+        : e.key === 'ArrowDown' ? (at + 1) % items.length : (at <= 0 ? items.length - 1 : at - 1);
+      items[next].focus();
+    });
     const f0 = $('button', m); if (f0) f0.focus();
     return m;
   }
@@ -154,14 +165,18 @@ const Dialogs = (() => {
   function ask({ eyebrow, title, body, ok, onOk }) {
     const scrim = document.createElement('div'); scrim.className = 'scrim';
     scrim.innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-labelledby="askT"><div class="eyebrow">${esc(eyebrow || 'Before you go on')}</div><h2 id="askT" style="margin-top:10px">${esc(title)}</h2><div class="ask-body">${body}</div><div class="row" style="justify-content:flex-end;gap:8px;margin-top:20px"><button class="btn" data-no>Cancel</button><button class="btn primary" data-yes>${esc(ok || 'OK')}</button></div></div>`;
-    const done = yes => { document.removeEventListener('keydown', key, true); scrim.remove(); if (yes && onOk) onOk(); };
-    const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } };
+    const done = yes => { document.removeEventListener('keydown', key, true); if (yes && onOk) onOk(scrim); scrim.remove(); };   /* onOk gets the dialog, so a text box in the body can be read */
+    const key = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); }
+      else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); e.stopPropagation(); done(true); }
+    };
     scrim.addEventListener('click', e => { if (e.target === scrim) done(false); });
     $('[data-no]', scrim).addEventListener('click', () => done(false));
     $('[data-yes]', scrim).addEventListener('click', () => done(true));
     document.addEventListener('keydown', key, true);
     remember(scrim); app.appendChild(scrim);
-    $('[data-no]', scrim).focus();
+    const box = $('input', scrim);
+    if (box) { box.focus(); box.select(); } else $('[data-no]', scrim).focus();
   }
   return { closeMenus, openPalette, ask };
 })();

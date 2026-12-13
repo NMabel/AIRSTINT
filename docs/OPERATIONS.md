@@ -6,17 +6,17 @@ AIRSTINT is a beta Windows utility for using VR controllers as racing inputs for
 
 ## The window
 
-AIRSTINT.exe opens the desktop window, which is drawn by Microsoft Edge WebView2. Its pages are **Drive**, **Wheel**, **Feel**, **Controls**, **Settings** and **Help**; the **?** button on each page opens the matching Help topic. **Run first-time setup** (bottom of the sidebar) reopens the guided setup. The older Tk window opens only with `--classic`; it is no longer the normal window.
+AIRSTINT.exe opens the desktop window, which is drawn by Microsoft Edge WebView2. Its pages are **Drive**, **Wheel**, **Feel**, **Controls**, **Settings** and **Help**; the **?** button on each page opens the matching Help topic. **Run first-time setup** (bottom of the sidebar) reopens the guided setup.
 
-The window does not show a start-up animation; the animation only plays with `--classic` (click, Space or Escape skips it, `--skip-intro` opens the panel directly). The in-headset start-up show (see below) is separate and always plays.
+The window does not show a start-up animation yet. The in-headset start-up show (see below) is separate and always plays.
 
-Command-line flags (add them to a shortcut): `--no-auto-start` (open without starting the controls), `--allow-multiple` (do not ask about or close another running copy), `--classic` (old Tk window), `--no-gpu-window` (Tk window only: force the plain canvas), `--haptic-check` (see the end of this guide).
+Command-line flags (add them to a shortcut): `--no-auto-start` (open without starting the controls), `--allow-multiple` (do not ask about or close another running copy), `--haptic-check` (see the end of this guide).
 
 ## Where files live
 
 AIRSTINT is portable. `settings.json`, `web-window.json` (window size and place) and the `data` folder (binding profiles, wheel part profiles, controller drawings, 3D wheel cache, web window cache) sit next to `AIRSTINT.exe`; nothing is written to `%APPDATA%`. The first time a new version starts, an existing `%APPDATA%\AIRSTINT` folder is copied into `data` once (the old folder is left alone). If the folder cannot be written, `data` falls back to `%TEMP%\AIRSTINT-data`. Keep `actions.json`, `bindings_index.json`, `bindings_index_assign.json` and `virtual-cockpit.vrmanifest` beside the executable.
 
-Logs, next to the executable: `airstint-app.log` (the window's own messages and crashes) and `airstint.log` (the controls; started afresh each time the controls start). **Settings > SteamVR > Open log** opens the controls log. `wheel-host-error.log` and `ffb-output.log` are written by the wheel host when relevant.
+Logs, next to the executable: `airstint-app.log` (the window's own messages and crashes) and `airstint.log` (the controls; started afresh each time the controls start). **Settings > SteamVR > Open log** opens the controls log. **Settings > Something wrong?** makes an anonymous diagnostics report (`airstint-diagnostics.txt`, also copied to the clipboard) and can open a pre-filled GitHub bug report; nothing is sent by AIRSTINT itself. `wheel-host-error.log` and `ffb-output.log` are written by the wheel host when relevant.
 
 ## Automatic initialization
 
@@ -42,7 +42,7 @@ The service creates the virtual wheel **AIRSTINT Wheel Controller** (VID 1209, P
 2. For a monitor-only check, open `AIRSTINT.exe --no-auto-start`, set **Settings > Game output** to **None**, then press **Start controls** on Drive. Normal launches prepare automatically. Use **Settings > SteamVR > Check SteamVR** to inspect the runtime, headset and SteamVR server.
 3. Once setup is ready, face where you want the wheel; it appears there after the start-up show. To place it again, open the SteamVR dashboard, press **Recenter**, look where you want it and close the menu. The start-up show and wheel stay hidden while the SteamVR Dashboard is open.
 4. Open **Drive** on the desktop: **Steering**, **Input log** and **Game buttons** show what the game is getting; the live values are calculated by AIRSTINT, not confirmation that a game received them.
-5. Open the **AIRSTINT** SteamVR dashboard tab (the in-headset panel; it keeps the older layout). Its pages are **Drive**, **Wheel**, **Feel**, **Buttons** and **Setup**. Drive pauses/resumes, shows wheel visibility and grip mode, and starts recentering. Wheel changes overlay width and position in 5 cm steps. Feel adjusts steering range, dead zone, pedals, dynamics and response. Buttons shows every SteamVR action, the control bound to it and the game button it sends, or opens SteamVR bindings. Setup has the output choices, refresh rates and wheel spawn. The wheel remains hidden over the dashboard and game output is neutral there. When launched through the desktop app, VR changes save automatically and appear in the desktop window; direct console bridge changes are session-only.
+5. Open the **AIRSTINT** SteamVR dashboard tab (the in-headset panel; it is the same web page as the desktop window, captured off-screen at up to 60 fps, so it has the same pages and Settings). The wheel remains hidden over the dashboard and game output is neutral there. When launched through the desktop app, VR changes save automatically and appear in the desktop window; direct console bridge changes are session-only.
 6. Press **Stop** on Drive when finished. If startup fails, **Settings > SteamVR > Open log** shows the error.
 
 New settings use `actions` input; `legacy` mode is a fallback (**Settings > SteamVR > Input**; applies the next time the controls start). Existing saved choices are preserved. Index grip, steering, triggers, face buttons and thumbsticks have been checked through the SteamVR actions path. During calibration the bridge also falls back to controller-state poses if Dashboard focus affects the normal pose read. In Actions mode **Open SteamVR bindings** (Settings, and the **SteamVR bindings** button on Controls) opens SteamVR's binding interface. Keep `virtual-cockpit.vrmanifest` beside the executable; check the log if identification or opening bindings fails. Button numbers and gear shifting are set on the **Controls** page and require Actions mode. The two optional axis actions and the bound wheel buttons are forwarded to the virtual wheel.
@@ -67,7 +67,7 @@ The **Controls** page lists every action, the real control SteamVR has bound to 
 
 ## Refresh rate and performance mode
 
-The wheel and the VR panel follow the headset's refresh rate (read from SteamVR, re-checked every few seconds); the desktop window follows the monitor. On **Settings > Performance** each of **Wheel in VR**, **VR panel** and **This window** can be switched separately between **Full** and **30 Hz** to save CPU/GPU (the headset panel's Setup page offers the same). The choice is remembered and applies the next time the controls start (the Settings page for the desktop window may apply it sooner; untested). The panel's moving parts are drawn by the GPU, in the headset and, in the classic window, on the desktop; if the GPU path cannot start the classic window falls back to CPU drawing (`--no-gpu-window` forces that).
+Settings has one **Power saving** choice, **Full** or **30 Hz**, which sets the wheel in VR, the VR panel and this window together to save CPU/GPU. The three separate speed rows (**Wheel in VR**, **VR panel**, **This window**) are under **Settings > Advanced**. The choice is remembered and applies the next time the controls start.
 
 ## Calibration and display
 

@@ -24,14 +24,17 @@ import assign_page
 import rig
 import panel_ui
 import pacing
+import ui_shared
 from wheel_model import WheelModel
 
 BASE = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else Path(__file__).resolve().parent.parent      # source run: the project folder, the parent of src
 SETTINGS = BASE / 'settings.json'
 LOG = BASE / 'airstint.log'            # the controls (bridge) log, started afresh each time the controls start
 APP_LOG = BASE / 'airstint-app.log'    # the window's own messages and crashes, from the moment AIRSTINT opens
+ISSUES_URL = 'https://github.com/NMabel/AIRSTINT/issues/new'   # a new bug report on GitHub; fixed here, never taken from the page
+DIAG_FILE = BASE / 'airstint-diagnostics.txt'                  # the anonymous report, saved so the person can read exactly what it says
 SUPPORT_URL = 'https://ko-fi.com/nmabel'   # the Ko-fi page behind the Support button; fixed here, never taken from the page
-VERSION = '0.9.0'                 # the release number: shown in the log's first line, the release notes and the zip's name
+VERSION = '0.9.1'                 # the release number: shown in the log's first line, the release notes and the zip's name
 
 def rotate_log(limit=3_000_000, path=None):
     """Keeps a log from growing for ever: past `limit` bytes the old one becomes <name>.1 (one older copy is kept)."""
@@ -45,9 +48,6 @@ def rotate_log(limit=3_000_000, path=None):
 # Everything the panel can show or change, in the desktop window and in VR.
 DASHBOARD_KEYS = panel_ui.SETTING_KEYS
 
-# How the desktop window is drawn. A desktop-only choice: the SteamVR dashboard always uses Carbon Dash.
-DESKTOP_LAYOUTS = ('carbon', 'slipstream')
-LAYOUT_PREFIX = 'layout:'
 GAMEPAD_TESTER_URL = 'https://hardwaretester.com/gamepad'      # reads the wheel through the browser's gamepad support, with every axis and hat
 
 DEFAULTS = {'wheel_visible': True, 'input_mode': 'actions', 'mode': 'hold', 'gamepad': False, 'wheel_output': False, 'swap_pedals': False,
@@ -57,9 +57,8 @@ DEFAULTS = {'wheel_visible': True, 'input_mode': 'actions', 'mode': 'hold', 'gam
             'held_response': 'Direct hands', 'wheel_inertia': 100., 'steer_curve': 'linear', 'curve_points': '0.333,0.333,0.667,0.667',
             'button_map': default_button_map(), 'input_profiles': input_map.new_store(None),
             'wheel_rate': 'full', 'panel_rate': 'full', 'desktop_rate': 'full', 'status_style': 'colour', 'desktop_text': 'normal',
-            'wheel_model': '', 'model_axis': 'auto', 'model_flip': False, 'model_roll': 0.0, 'wheel_3d': False, 'model_scale': 100.0, 'model_on': True, 'game_rev': False, 'wheel_shading': 'lit', 'rev_lights': True, 'rev_glow': 100.0, 'rev_bloom': 50.0, 'visual_linear': True,
-            'auto_start_controls': True, 'service_stops_with_app': False,      # desktop only: start the controls when AIRSTINT opens; (off) the wheel service removes the wheel by itself after the app ends, (on) it is also stopped when AIRSTINT closes
-            'desktop_layout': 'carbon'}   # desktop window only: 'carbon' or 'slipstream' (slipstream_ui.py); never sent to the bridge
+            'wheel_model': '', 'model_axis': 'auto', 'model_flip': False, 'model_roll': 0.0, 'wheel_3d': False, 'model_scale': 100.0, 'model_on': True, 'game_rev': False, 'wheel_shading': 'lit', 'rev_lights': True, 'rev_glow': 100.0, 'rev_bloom': 50.0, 'visual_linear': True, 'hand_markers': True, 'intro': True,
+            'auto_start_controls': True, 'service_stops_with_app': False}      # desktop only: start the controls when AIRSTINT opens; (off) the wheel service removes the wheel by itself after the app ends, (on) it is also stopped when AIRSTINT closes
 
 def tracking_summary(vr):
     system = None
@@ -160,8 +159,7 @@ def validate(values):
     s['yaw'] = float(s.get('yaw', 0.))
     s['wheel_model'] = str(s.get('wheel_model') or '')
     s['wheel_shading'] = s.get('wheel_shading', 'lit')
-    s['desktop_layout'] = s.get('desktop_layout', 'carbon')
-    if s['desktop_layout'] not in DESKTOP_LAYOUTS: raise ValueError('Window layout must be carbon or slipstream')
+    s.pop('desktop_layout', None)       # the old window-layout choice (carbon or slipstream): settings files written before the classic window was removed may still hold it
     if s['wheel_shading'] not in panel_ui.CHOICES['wheel_shading']: raise ValueError('Wheel shading must be lit or flat')
     s['model_axis'] = s.get('model_axis', 'auto')
     if s['model_axis'] not in panel_ui.CHOICES['model_axis']: raise ValueError('Wheel model axis must be auto, x, y or z')
@@ -173,6 +171,10 @@ def validate(values):
     if not isinstance(s['game_rev'], bool): raise ValueError('Invalid game rev lights switch')
     s['visual_linear'] = s.get('visual_linear', True)
     if not isinstance(s['visual_linear'], bool): raise ValueError('Invalid wheel follows hands switch')
+    s['hand_markers'] = s.get('hand_markers', True)
+    if not isinstance(s['hand_markers'], bool): raise ValueError('Invalid hand markers switch')
+    s['intro'] = s.get('intro', True)
+    if not isinstance(s['intro'], bool): raise ValueError('Invalid startup animation switch')
     s['rev_lights'] = s.get('rev_lights', True)
     if not isinstance(s['rev_lights'], bool): raise ValueError('Invalid rev lights switch')
     for key, limit in (('rev_glow', 300), ('rev_bloom', 100)):
@@ -230,7 +232,7 @@ def json_argument(name, value):
         return text
 
 
-def command(settings, stop_file, telemetry_port=None, telemetry_token=None, wheel_port=None, wheel_token=None):
+def command(settings, stop_file, telemetry_port=None, telemetry_token=None, wheel_port=None, wheel_token=None, panel_url=None):
     prefix = [sys.executable, '--bridge'] if getattr(sys, 'frozen', False) else [sys.executable, '-u', str(Path(__file__).resolve().parent / 'bridge.py')]
     args = ['--input-mode', settings['input_mode'], '--mode', settings['mode'], '--spawn-distance', str(settings['spawn_distance']), '--spawn-drop', str(settings['spawn_drop']), '--stop-file', str(stop_file),
             '--steering-range', str(settings['steering_range']), '--deadzone', str(settings['deadzone']),
@@ -253,6 +255,7 @@ def command(settings, stop_file, telemetry_port=None, telemetry_token=None, whee
     if settings.get('game_rev'): args.append('--game-rev')
     if not settings.get('rev_lights', True): args.append('--rev-off')
     if not settings.get('visual_linear', True): args.append('--visual-curved')
+    if not settings.get('hand_markers', True): args.append('--hand-markers-off')
     args.extend(['--rev-glow', str(settings.get('rev_glow', 100.)), '--rev-bloom', str(settings.get('rev_bloom', 50.))])
     if settings.get('wheel_dynamics', True): args.append('--wheel-dynamics')
     if settings.get('reverse_force', False): args.append('--reverse-force')
@@ -265,6 +268,7 @@ def command(settings, stop_file, telemetry_port=None, telemetry_token=None, whee
     if settings['wheel_output'] and wheel_port and wheel_token:
         args.extend(['--wheel-output-port', str(wheel_port), '--wheel-output-token', wheel_token])
     if settings['swap_pedals']: args.append('--swap-pedals')
+    if panel_url: args.extend(['--panel-url', panel_url])
     return prefix + args
 
 def wait_for_wheel_host(ready_file, timeout=30, clock=time.monotonic, sleeper=time.sleep):
@@ -281,9 +285,17 @@ def wait_for_wheel_host(ready_file, timeout=30, clock=time.monotonic, sleeper=ti
         sleeper(.1)
 
 
+class _Control:
+    """Stands in for the old Start and Stop buttons so the controls code can still enable and disable them."""
+    def __init__(self, state='normal'):
+        self.state = state
+    def config(self, **options):
+        self.state = options.get('state', self.state)
+    configure = config
+
+
 class App:
     def __init__(self, root):
-        from airstint_ui import build_ui
         self.root, self.process, self.stop_file, self.log_file = root, None, None, None
         self.closing = False
         self.wheel_lease = None
@@ -296,7 +308,7 @@ class App:
         self.telemetry.bind(('127.0.0.1', 0))
         self.telemetry.setblocking(False)
         self.hub = TelemetryHub(self.telemetry, None)
-        self.model = WheelModel(picture_size=720 if web_mode() else 272)      # the Tk panel only needs a preview; the web page shows the whole picture
+        self.model = WheelModel(picture_size=720)      # the web page shows the whole picture
         self.dashboard_commands = None
         self.dashboard_state = {}
         self.assign_view = assign_page.View()
@@ -323,7 +335,7 @@ class App:
         except ValueError as exc:
             first_run = False
             settings = dict(DEFAULTS)
-            messagebox.showwarning('AIRSTINT settings', str(exc))
+            self.flash(f'Settings file problem: {exc}', seconds=8)          # the page shows it as a notice, not a Windows box
         if first_run:
             self._auto_start_pending = False
             panel_ui.apply_ui(self.ui, 'welcome:0')
@@ -339,16 +351,28 @@ class App:
                            tk.StringVar(value=json.dumps(value) if isinstance(value, dict) else str(value)))
                      for key, value in settings.items()}
         self.status = tk.StringVar(value='INITIALIZING CONTROLS' if self._auto_start_pending else 'CONTROLS STOPPED | RETRY CONTROLS TO BEGIN')
-        self.gpu_window = '--no-gpu-window' not in sys.argv     # escape hatch: force the plain Tk canvas
         pacing.enable_fine_timer()
-        build_ui(self)
-        import carbon_dashboard
-        # Pre-build the moving parts of the Drive page in the background so steering never meets a cold cache.
-        threading.Thread(target=carbon_dashboard.prewarm_live, kwargs={'pause': .003}, name='airstint-prewarm', daemon=True).start()
+        self._build_engine()
         self._loading_settings = False
         self.root.bind('<Map>', self._on_first_show, add='+')
         threading.Thread(target=self._svc_watch, name='airstint-service-watch', daemon=True).start()
         self.root.after(250, self.poll)
+
+    def _build_engine(self):
+        """The hidden Tk root is only the engine behind the web window: it keeps the values the controls code reads and writes."""
+        root = self.root
+        root.title('AIRSTINT')
+        root.protocol('WM_DELETE_WINDOW', self.close)
+        self.monitor_hz = pacing.monitor_refresh_hz()
+        self.start_button, self.stop_button = _Control(), _Control('disabled')
+        self.monitor_status = tk.StringVar(master=root, value='Start controls to see live readings.')
+        self.monitor_values = tk.StringVar(master=root, value='Steering: —    Throttle: —    Brake: —')
+        self.monitor_buttons = tk.StringVar(master=root, value='Grip: —    Buttons: —')
+        self.xinput_labels = [tk.StringVar(master=root, value=f'Slot {i + 1}: checking...') for i in range(4)]
+        self._save_after = None
+        self._loading_settings = False
+        for var in self.vars.values():
+            var.trace_add('write', self.schedule_save)
 
     # ---- the wheel service: looked at, started and stopped from here so nobody has to leave the headset for it
     def _svc_watch(self):
@@ -478,7 +502,7 @@ class App:
         return {'s': settings, 'ui': dict(self.ui), 'ctx': 'desk', 'run': live,
                 'paused': bool(data.get('paused')), 'dashboard_open': bool(live and data.get('dashboard_open')), 'tracking': (bool(data.get('left')), bool(data.get('right'))),
                 'recenter_pending': bool(data.get('recenter_pending')),
-                'hmd_hz': data.get('hmd_hz'), 'desktop_hz': getattr(getattr(self, 'panel_host', None), 'monitor_hz', None),
+                'hmd_hz': data.get('hmd_hz'), 'desktop_hz': self.monitor_hz,
                 'output': None, 'msg': message, 'status': status, 'starting': starting,
                 'angle': round(float(data.get('wheel_angle', 0.)) * 2) / 2,
                 'throttle': round(float(data.get('throttle', 0.)), 2), 'brake': round(float(data.get('brake', 0.)), 2),
@@ -557,14 +581,14 @@ class App:
             self.guide_action(action[10:])
             return
         if isinstance(action, str) and action.startswith('palette:go:') and action[11:].isdigit():
-            import slipstream_palette
-            slipstream_palette.run(self.panel_action, self.ui, int(action[11:]))
+            self.ui.pop('palette', None)
+            index = int(action[11:])
+            if 0 <= index < len(ui_shared.ENTRIES):
+                for step in ui_shared.ENTRIES[index][2]:
+                    self.panel_action(step)
             return
         if panel_ui.apply_ui(self.ui, action):
             self.guide_sync()
-            return
-        if isinstance(action, str) and action.startswith(LAYOUT_PREFIX):
-            self.set_layout(action[len(LAYOUT_PREFIX):])
             return
         if action == 'stop_all':
             self.stop_everything(stop_service=False)
@@ -573,7 +597,7 @@ class App:
             self.service_action(action[4:])
             return
         desktop = {'start': self.start, 'stop': self.stop, 'check': self.check_setup, 'log': self.open_log,
-                   'joy': self.open_game_controllers, 'open_tester': self.open_tester, 'open_kofi': self.open_kofi, 'model': self.choose_model, 'model_clear': self.clear_model, 'inspect': self.open_inspector,
+                   'joy': self.open_game_controllers, 'open_tester': self.open_tester, 'open_kofi': self.open_kofi, 'diag_copy': self.diagnostics_copy, 'diag_issue': self.diagnostics_issue, 'model': self.choose_model, 'model_clear': self.clear_model, 'inspect': self.open_inspector,
                    'profile_import': self.import_driving_profile, 'profile_export': self.export_driving_profile,
                    'welcome_open': lambda: panel_ui.apply_ui(self.ui, 'welcome:0'), 'welcome_finish': self.finish_welcome}
         if action in desktop:
@@ -730,14 +754,6 @@ class App:
             if base.get(key) is not None:
                 self.panel_action(f'set:{key}:{base[key]}')
 
-    def set_layout(self, layout):
-        """Switch how this window is drawn (Carbon Dash or Slipstream). Saved with the settings; the headset is not told."""
-        if layout not in DESKTOP_LAYOUTS or self.vars['desktop_layout'].get() == layout:
-            return
-        self.vars['desktop_layout'].set(layout)
-        self.schedule_save()
-        self.flash('Window layout: ' + {'carbon': 'Carbon Dash', 'slipstream': 'Slipstream'}[layout])
-
     def finish_welcome(self):
         panel_ui.apply_ui(self.ui, 'nav:drive')
         self.schedule_save()
@@ -816,7 +832,7 @@ class App:
             self.wheel_lease = lease
             self.wheel_port, self.wheel_token = port, token
             self.process = subprocess.Popen(command(settings, self.stop_file, self.telemetry.getsockname()[1],
-                self.monitor_token, port, token), cwd=BASE, stdout=self.log_file, stderr=subprocess.STDOUT,
+                self.monitor_token, port, token, panel_url=getattr(getattr(self, 'web', None), 'url', None)), cwd=BASE, stdout=self.log_file, stderr=subprocess.STDOUT,
                 creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
             self.status.set('Starting | the wheel appears where you are looking')
         except (ValueError, OSError, subprocess.SubprocessError) as exc:
@@ -858,7 +874,7 @@ class App:
         if self.process and self.process.poll() is None:
             try: self.stop_file.touch(exist_ok=True)
             except OSError as e:
-                messagebox.showerror('Could not stop', str(e)); return
+                self.flash(f'Could not stop: {e}', seconds=8); return
             self.stop_button.config(state='disabled')
             self.status.set('Stopping safely...')
 
@@ -947,15 +963,12 @@ class App:
         self.root.after(100, self.poll)
 
     def check_setup(self):
-        web = getattr(self, 'web', None) is not None          # the web window is the face: a Tk box would open hidden behind it
         try:
             import openvr
             report = readiness_report(openvr)
-            if web: self.flash(readiness_line(report), seconds=8)
-            else: messagebox.showinfo('VR readiness', report)
+            self.flash(readiness_line(report), seconds=8)           # the web window is the face: its notice, never a Windows box
         except Exception as exc:
-            if web: self.flash(f'Could not check SteamVR: {exc}', seconds=8)
-            else: messagebox.showerror('VR readiness', f'Could not check SteamVR: {exc!r}')
+            self.flash(f'Could not check SteamVR: {exc}', seconds=8)
 
     def open_tester(self):
         """The gamepad tester page, in the default browser. The address is fixed here; the page only asks for it (after telling the person a page will open)."""
@@ -967,9 +980,35 @@ class App:
         try: webbrowser.open(SUPPORT_URL)
         except Exception as exc: self.flash(f'Could not open the browser: {exc}')
 
+    def diagnostics_copy(self):
+        """Builds the anonymous diagnostics report, saves it beside the exe and copies it to the clipboard. Nothing is sent anywhere."""
+        import diagnostics
+        try:
+            text = diagnostics.build_report(VERSION, BASE, self.local_settings())
+            DIAG_FILE.write_text(text, encoding='utf-8')
+            self.root.clipboard_clear()
+            self.root.clipboard_append(text)
+            self.root.update()                                   # the clipboard keeps the text after this window's loop pauses
+            self.flash(f'Diagnostics copied and saved as {DIAG_FILE.name} beside AIRSTINT', seconds=6)
+            return True
+        except Exception as exc:
+            self.flash(f'Could not make the diagnostics: {exc}', seconds=8)
+            return False
+
+    def diagnostics_issue(self):
+        """Copies the diagnostics, then opens a new GitHub bug report whose body asks for them to be pasted. The person reads and presses Submit."""
+        if not self.diagnostics_copy():
+            return
+        import urllib.parse
+        body = ('**What happened**\n\n\n**What I did before it happened**\n\n\n'
+                '**Diagnostics** (AIRSTINT copied them: paste with Ctrl+V between the lines)\n```\n\n```\n')
+        url = ISSUES_URL + '?' + urllib.parse.urlencode({'labels': 'bug', 'title': '[Bug] ', 'body': body}, quote_via=urllib.parse.quote)
+        try: webbrowser.open(url)
+        except Exception as exc: self.flash(f'Could not open the browser: {exc}')
+
     def open_game_controllers(self):
         try: subprocess.Popen(['control.exe', 'joy.cpl'])
-        except OSError as exc: messagebox.showerror('Windows game controllers', str(exc))
+        except OSError as exc: self.flash(f'Could not open Windows game controllers: {exc}', seconds=8)
 
     def open_log(self):
         if not LOG.exists(): LOG.touch()
@@ -978,8 +1017,6 @@ class App:
     def close(self):
         if getattr(self, 'inspector', None) is not None:
             self.inspector.close()
-        try: self.panel_host.close()
-        except Exception: pass
         if self._save_after is not None:
             try: self.root.after_cancel(self._save_after)
             except tk.TclError: pass
@@ -992,9 +1029,35 @@ class App:
             if self._stop_service_after: self._release_service(wait_for_it=True)
             self.root.destroy()
 
-def web_mode():
-    """The web window is AIRSTINT's window. The old Tk window opens only with --classic."""
-    return '--classic' not in sys.argv
+def styled_question(root, title, heading, detail, yes_text, no_text):
+    """A two-button question in the app's own dark look, for the one question that must be answered before the window exists. True for yes."""
+    answer = []
+    win = tk.Toplevel(root)
+    win.title(title)
+    win.configure(bg='#0A0B0D', padx=26, pady=22)
+    win.resizable(False, False)
+    win.attributes('-topmost', True)
+    tk.Label(win, text=heading, bg='#0A0B0D', fg='#F1F3F6', font=('Segoe UI Semibold', 14), anchor='w', justify='left').pack(fill='x')
+    tk.Label(win, text=detail, bg='#0A0B0D', fg='#AEB7C4', font=('Segoe UI', 10), wraplength=420, anchor='w', justify='left').pack(fill='x', pady=(8, 18))
+
+    def choose(value):
+        answer.append(value)
+        win.destroy()
+    row = tk.Frame(win, bg='#0A0B0D')
+    row.pack(fill='x')
+    yes = tk.Button(row, text=yes_text, command=lambda: choose(True), bg='#F1F3F6', fg='#050607', activebackground='#FFFFFF', relief='flat', padx=14, pady=8, font=('Segoe UI Semibold', 10))
+    no = tk.Button(row, text=no_text, command=lambda: choose(False), bg='#1A1D22', fg='#F1F3F6', activebackground='#262A31', activeforeground='#F1F3F6', relief='flat', padx=14, pady=8, font=('Segoe UI', 10))
+    yes.pack(side='left')
+    no.pack(side='left', padx=(10, 0))
+    win.protocol('WM_DELETE_WINDOW', lambda: choose(False))        # closing the question keeps the other copy
+    win.bind('<Escape>', lambda e: choose(False))
+    win.update_idletasks()
+    win.geometry(f'+{(win.winfo_screenwidth() - win.winfo_width()) // 2}+{(win.winfo_screenheight() - win.winfo_height()) // 3}')
+    win.focus_force()
+    win.grab_set()
+    root.wait_window(win)
+    return bool(answer and answer[0])
+
 
 def keep_one_copy(root):
     """False if this copy should quit because the user chose to keep an AIRSTINT that is already running."""
@@ -1003,14 +1066,12 @@ def keep_one_copy(root):
     try:
         import single_instance
         def ask(count):
-            return messagebox.askyesno(
-                'AIRSTINT is already running',
-                'Another copy of AIRSTINT is already open.'+'\n\n'
-                'Close it and continue here?'+'\n\n'
-                'It is asked to close first (so it stops its controls properly) and only ended if it does not.'+'\n'
-                'The racing wheel stays connected to your game either way.'+'\n\n'
-                'Yes: close the other copy.'+'\n'
-                'No: keep it and close this one.')
+            return styled_question(
+                root, 'AIRSTINT is already running',
+                'Another copy of AIRSTINT is already open.',
+                'It is asked to close first, so it stops its controls properly, and only ended if it does not. '
+                'The racing wheel stays connected to your game either way.',
+                'Close the other copy and continue here', 'Keep it and close this one')
         return single_instance.resolve(ask)
     except Exception as exc:
         print(f'Could not check for another AIRSTINT ({type(exc).__name__}): {exc}', flush=True)
@@ -1044,25 +1105,14 @@ def main():
         root.destroy()
         return
     app = App(root)
-    if web_mode():                          # the web window (web_ui.py): the migration spike, opt-in for now
-        import web_ui
-        web_ui.attach(app)
-    if web_mode():                          # the web window is the only window: the Tk root stays hidden as the engine
-        if app._auto_start_pending:         # the hidden root never gets the 'shown' event that starts the controls in the Tk window
-            app._auto_start_pending = False
-            root.after(1200, app.start)
-    else:
-        try:
-            from startup_intro import show_startup_intro
-            show_startup_intro(root, app.close, skip='--skip-intro' in sys.argv)
-        except Exception:
-            # Optional branding cannot block access to the controls.
-            root.deiconify()
+    import web_ui                           # the web window (web_ui.py) is the only window: the Tk root stays hidden as the engine
+    web_ui.attach(app)
+    if app._auto_start_pending:             # the hidden root never gets the 'shown' event that starts the controls
+        app._auto_start_pending = False
+        root.after(1200, app.start)
     try: root.mainloop()
     finally:
-        if web_mode():
-            import web_ui
-            web_ui.detach(app)
+        web_ui.detach(app)
         if app.xinput: app.xinput.close()
         app.telemetry.close()
 
@@ -1077,6 +1127,10 @@ if __name__ == '__main__':
         from web_window import main as web_window_main
         at = sys.argv.index('--webview')
         raise SystemExit(web_window_main(sys.argv[at + 1], sys.argv[at + 2] if len(sys.argv) > at + 2 else None))
+    if '--webpanel' in sys.argv:
+        from web_panel_host import main as web_panel_host_main
+        at = sys.argv.index('--webpanel')
+        raise SystemExit(web_panel_host_main(sys.argv[at + 1]))
     if '--bridge' in sys.argv:
         sys.argv.remove('--bridge')
         if sys.stdout is None:

@@ -7,12 +7,10 @@ import unittest
 
 from PIL import Image
 
-import carbon_dashboard as cd
 import launcher
 import panel_ui
 import wheel_model as wm
 from test_mesh_import import make_glb, ring_triangles, write
-from test_panel_parity import model
 
 
 def wait_for(holder, rev, timeout=20):
@@ -210,27 +208,6 @@ class SettingsAndPanelTests(unittest.TestCase):
     def test_the_desktop_commands_exist_and_a_headset_press_is_refused(self):
         self.assertIn('model', panel_ui.DESKTOP_COMMANDS)
         self.assertIn('model_clear', panel_ui.DESKTOP_COMMANDS)
-
-    def test_wheel_page_shows_the_card_the_same_in_vr_and_on_the_desktop(self):
-        from PIL import ImageChops
-        preview = Image.new('RGBA', (wm.PREVIEW_SIZE, wm.PREVIEW_SIZE), (200, 30, 30, 255))
-        extra = {'model_preview': preview, 'model_status': ('ring.glb', '3 triangles', False)}
-        desk, vr = model('wheel', 'desk'), model('wheel', 'vr')
-        desk.update(extra), vr.update(extra)
-        desk_image, desk_hits = cd.render_panel(desk)
-        desk_image, vr_image = desk_image.convert('RGB'), cd.render_panel(vr)[0].convert('RGB')
-        for x1, y1, x2, y2, action, *_ in desk_hits:                       # only the desktop offers the window layout key
-            if action.startswith('layout:'):
-                desk_image.paste(vr_image.crop((x1 - 4, y1 - 4, x2 + 4, y2 + 4)), (x1 - 4, y1 - 4))
-        self.assertIsNone(ImageChops.difference(desk_image, vr_image).getbbox())
-        actions = {a for *_, a in cd.hits_for(desk)}
-        self.assertTrue({'model', 'model_clear', 'tog:model_flip', 'cyc:model_axis', 'inc:model_roll:1'} <= actions)
-
-    def test_card_without_a_model_disables_the_orientation_keys(self):
-        actions = {a for *_, a in cd.hits_for(model('wheel', 'desk'))}
-        self.assertIn('model', actions)
-        self.assertNotIn('tog:model_flip', actions)
-        self.assertNotIn('model_clear', actions)
 
 
 if __name__ == '__main__':

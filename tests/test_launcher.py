@@ -141,12 +141,20 @@ class LauncherTests(unittest.TestCase):
         for bad in (-181, 181):
             with self.assertRaises(ValueError): validate({**DEFAULTS, 'yaw': bad})
 
-    def test_window_layout_is_desktop_only_and_validated(self):
-        self.assertEqual(DEFAULTS['desktop_layout'], 'carbon')
-        self.assertEqual(validate({**DEFAULTS, 'desktop_layout': 'slipstream'})['desktop_layout'], 'slipstream')
-        self.assertEqual(validate({k: v for k, v in DEFAULTS.items() if k != 'desktop_layout'})['desktop_layout'], 'carbon')   # older settings files
-        with self.assertRaises(ValueError): validate({**DEFAULTS, 'desktop_layout': 'neon'})
-        self.assertNotIn('desktop_layout', DASHBOARD_KEYS)                  # never sent to the headset
+    def test_an_old_window_layout_setting_is_dropped_not_rejected(self):
+        for old in ('slipstream', 'carbon', 'neon'):
+            self.assertNotIn('desktop_layout', validate({**DEFAULTS, 'desktop_layout': old}))
+        self.assertNotIn('desktop_layout', DEFAULTS)
+        self.assertNotIn('desktop_layout', DASHBOARD_KEYS)
+        import tempfile, json
+        from pathlib import Path as P
+        from launcher import load_settings
+        with tempfile.TemporaryDirectory() as folder:
+            path = P(folder) / 'settings.json'
+            path.write_text(json.dumps({**DEFAULTS, 'desktop_layout': 'slipstream', 'yaw': 5.0}), encoding='utf-8')
+            loaded = load_settings(path)
+            self.assertNotIn('desktop_layout', loaded)
+            self.assertEqual(validate(loaded)['yaw'], 5.0)
         self.assertFalse([a for a in command(validate(dict(DEFAULTS)), Path('stop')) if 'layout' in str(a)])
 
     def test_invalid_range(self):

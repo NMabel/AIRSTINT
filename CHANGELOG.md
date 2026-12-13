@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.9.1 (beta)
+
+- The headset panel is now the same page as the desktop window: the same design, layout and animations, shown in the SteamVR dashboard at 16:9. It only draws while the dashboard is open. The headset keeps its own start-up animation.
+- Startup animation in the desktop window (switch in Settings; Esc or a click skips it).
+- Drive says "No controllers found" with what to do when both controllers are missing.
+- Hand markers in VR can be switched off in Settings.
+- Clearer disabled controls; messages that used to be Windows pop-ups now appear in the window.
+- Removed the old classic window and the old headset drawing code.
+- The wheel service files are built the same way every time (no build folder path inside).
+- Settings > Something wrong?: Copy diagnostics makes an anonymous report (no user name, computer name, folders or addresses; saved beside the exe so you can read it) and Report on GitHub opens a pre-filled bug report. Nothing is sent by AIRSTINT itself.
+- Manage profiles: each profile card now has Rename and Delete (Delete asks first; the last profile cannot be deleted; deleting the profile in use loads the default one). Rename is desktop only, as it needs typing.
+- Settings: the Advanced badge now says "changed" only when a flipped axis differs from the defaults (the thumbstick Y axes are flipped on purpose, so it used to show on every fresh install).
+- Design pass: the page title and help button sit in the same place on every page; Drive fits the 1080 headset panel without scrolling and shows which hands are tracked; Feel labels the dead zone and says why a control is greyed out; Settings has one Power saving choice (Full or 30 Hz) for the wheel in VR, the VR panel and this window, with the separate speed rows and Drive capture under Advanced; the headset panel uses larger text and hides the Ko-fi link.
+
 ## 0.9.0 (beta, first public release)
 
 - Licensed under GPL-3.0.

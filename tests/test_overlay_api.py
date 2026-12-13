@@ -1,6 +1,5 @@
 import math
 import os
-import time
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -11,8 +10,7 @@ try:
     import openvr
 except ImportError:
     openvr = None
-import panel_ui
-from carbon_dashboard import HEIGHT, default_model, hits_for
+from model_helper import default_model
 from overlay import Overlay
 
 
@@ -24,6 +22,26 @@ class FakeAPI:
             if name == 'createOverlay': return 1
             if name == 'createDashboardOverlay': return 2, 3
         return call
+
+
+class FakeWebPanelView:
+    """Stands in for the browser-backed worker: records what Overlay asks of it, starts nothing."""
+    def __init__(self, api, vr, handle, panel_url, panel=None):
+        self.api, self.vr, self.handle, self.panel_url = api, vr, handle, panel_url
+        self.failed = False
+        self.error = None
+        self.backend = 'web'
+        self.frames = 0
+        self.restarts = 0
+        self.set_state_calls = []
+        self.laser_calls = []
+        self.started = self.stopped = self.joined = False
+
+    def start(self): self.started = True
+    def set_state(self, dashboard_open, panel_visible, hmd_hz): self.set_state_calls.append((dashboard_open, panel_visible, hmd_hz))
+    def laser(self, kind, x, y): self.laser_calls.append((kind, x, y))
+    def stop(self): self.stopped = True
+    def join(self, timeout=None): self.joined = True
 
 
 class EventAPI:
@@ -49,27 +67,15 @@ class Always:
     def set_interval(self, interval): pass
 
 
-class Never(Always):
-    def due(self): return False
-
-
 def view(**changes):
     return {'s': default_model()['s'], **changes}
 
 
 def make(api, **options):
-    with patch.object(openvr, 'VROverlay', return_value=api):
-        overlay = Overlay(openvr, [1, 2, 3], [1, 0, 0], [0, 1, 0], gpu=False, **options)
+    with patch.object(openvr, 'VROverlay', return_value=api), patch('web_panel_view.WebPanelView', FakeWebPanelView):
+        overlay = Overlay(openvr, [1, 2, 3], [1, 0, 0], [0, 1, 0], **options)
     overlay.wheel_gate = Always()
     return overlay
-
-
-def wait_for(condition, seconds=5.0):
-    end = time.monotonic() + seconds
-    while time.monotonic() < end:
-        if condition(): return True
-        time.sleep(.01)
-    return False
 
 
 @unittest.skipIf(openvr is None, 'openvr package not installed')
@@ -87,10 +93,9 @@ class OverlayIntegrationTests(unittest.TestCase):
         self.assertAlmostEqual(transforms[-1].m[1][0], 1, places=5)
         self.assertEqual([transforms[-1].m[i][3] for i in range(3)], [1, 2, 3])
 
-    def test_wheel_transform_updates_more_often_than_dashboard_texture(self):
+    def test_every_wheel_angle_moves_the_transform(self):
         api = FakeAPI()
         overlay = make(api)
-        overlay.panel_gate = overlay.closed_gate = Never()          # the panel is not due, the wheel always is
         for angle in (0, 10, 20, 30):
             overlay.render(angle, view(), 0., 0., True)
         overlay.close()
@@ -99,60 +104,58 @@ class OverlayIntegrationTests(unittest.TestCase):
         self.assertAlmostEqual(transforms[-1].m[0][0], math.cos(math.radians(30)), places=5)
         self.assertAlmostEqual(transforms[-1].m[1][0], math.sin(math.radians(30)), places=5)
 
+    def test_render_passes_dashboard_state_to_the_panel(self):
+        api = FakeAPI()
+        overlay = make(api, hmd_hz=72)
+        overlay.render(0, view(), 0., 0., True)                     # SteamVR says the panel is not on screen
+        api.isOverlayVisible = lambda handle: True
+        overlay.visible_checked = -10.0                              # let the next render ask SteamVR again
+        overlay.render(0, view(), 0., 0., False)
+        self.assertEqual(overlay.worker.set_state_calls, [(True, False, 72), (False, True, 72)])
+        overlay.close()
+
     def test_overlay_lifecycle_and_transform(self):
         api = FakeAPI()
         overlay = make(api)
-        overlay.panel_gate = Always()
         overlay.render(0, view(), 0., 0., True)
-        self.assertTrue(wait_for(lambda: overlay.worker.frames >= 1), 'the panel was never drawn and uploaded')
         overlay.close()
         names = [c[0] for c in api.calls]
         self.assertIn('setOverlayTransformAbsolute', names)
-        self.assertEqual(names.count('setOverlayRaw'), 3)            # the dashboard's thumbnail, the wheel, the panel
+        self.assertEqual(names.count('setOverlayRaw'), 2)            # the dashboard's thumbnail and the wheel
         self.assertEqual(names.count('destroyOverlay'), 2)           # the wheel and the dashboard
 
-    def _event_overlay(self, page, events, settings=None, view=None):
+    def test_close_stops_the_worker(self):
+        api = FakeAPI()
+        overlay = make(api)
+        worker = overlay.worker
+        overlay.close()
+        self.assertTrue(worker.stopped)
+        self.assertTrue(worker.joined)
+        self.assertIsNone(overlay.worker)
+
+    def _event_overlay(self, events):
         overlay = Overlay.__new__(Overlay)
         overlay.vr = EventVR()
         overlay.api = EventAPI(events)
         overlay.dashboard = 9
-        overlay.ui = panel_ui.new_ui()
-        overlay.ui['page'] = page
-        overlay.hovered = overlay.pressed = None
-        m = default_model(run=True, tracking=(True, True))
-        m['ui']['page'] = page
-        if view:
-            overlay.ui['setup_view'] = m['ui']['setup_view'] = view
-        if settings: m['s'].update(settings)
-        overlay.worker = SimpleNamespace(hits=hits_for(m), live_on_gpu=False)     # the CPU path reports the laser from the bottom-left
+        overlay.laser_position = None
+        overlay.worker = FakeWebPanelView(None, None, None, '')
         return overlay
 
-    def _laser(self, overlay, action):
-        box = next(h for h in overlay.worker.hits if h[4] == action)
-        return (box[0] + box[2]) // 2, HEIGHT - (box[1] + box[3]) // 2
+    def test_actions_forward_mouse_events_to_the_panel_and_return_nothing(self):
+        overlay = self._event_overlay([
+            (EventVR.VREvent_MouseMove, 10, 20),
+            (EventVR.VREvent_MouseButtonDown, 30, 40),
+            (EventVR.VREvent_MouseButtonUp, 50, 60),
+            (99, 1, 1),                                              # not a mouse event: not forwarded
+        ])
+        self.assertEqual(overlay.actions(), [])
+        self.assertEqual(overlay.worker.laser_calls, [('move', 10, 20), ('down', 10, 20), ('up', 10, 20)])
 
-    def test_dashboard_navigation_and_steppers_dispatch(self):
-        overlay = self._event_overlay('drive', [])
-        x, y = self._laser(overlay, 'nav:feel')
-        overlay.api = EventAPI([(EventVR.VREvent_MouseButtonUp, x, y)])
-        self.assertEqual(overlay.actions(), [])                      # a page change stays in the overlay
-        self.assertEqual(overlay.ui['page'], 'feel')
-
-        overlay = self._event_overlay('feel', [])
-        x, y = self._laser(overlay, 'inc:steering_range:1')
-        overlay.api = EventAPI([(EventVR.VREvent_MouseMove, x, y), (EventVR.VREvent_MouseButtonDown, x, y), (EventVR.VREvent_MouseButtonUp, x, y)])
-        self.assertEqual(overlay.actions(), ['inc:steering_range:1'])   # a setting goes on to the bridge
-        self.assertEqual(overlay.hovered, 'inc:steering_range:1')
-        self.assertIsNone(overlay.pressed)
-
-    def test_force_stepper_actions_are_ignored_when_forces_are_off(self):
-        on = self._event_overlay('setup', [], {'held_response': 'Game resistance'}, 'advanced_feel')
-        x, y = self._laser(on, 'inc:resistance_strength:1')
-        on.api = EventAPI([(EventVR.VREvent_MouseButtonUp, x, y)])
-        self.assertEqual(on.actions(), ['inc:resistance_strength:1'])
-        off = self._event_overlay('setup', [], {'held_response': 'Game resistance', 'wheel_dynamics': False}, 'advanced_feel')
-        off.api = EventAPI([(EventVR.VREvent_MouseButtonUp, x, y)])     # the same spot now has no stepper under it
-        self.assertEqual(off.actions(), [])
+    def test_button_before_first_move_uses_its_own_position(self):
+        overlay = self._event_overlay([(EventVR.VREvent_MouseButtonDown, 30, 40)])
+        overlay.actions()
+        self.assertEqual(overlay.worker.laser_calls, [('down', 30, 40)])
 
 
 if __name__ == '__main__':

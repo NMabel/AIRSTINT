@@ -4,11 +4,9 @@ import unittest
 
 os.environ['AIRSTINT_NO_PICTURES'] = '1'                  # tests never draw the real controllers from the Steam install unless they say so
 
-from PIL import Image
-
-import carbon_dashboard
 import controller_model as cm
-import test_assign_page as tap
+
+from PIL import Image
 
 
 def fake_picture(side):
@@ -54,7 +52,6 @@ class FindingTests(unittest.TestCase):
         self.assertIsNone(pictures._value)
         self.assertIn('not found', pictures.error)
 
-
 class CacheTests(unittest.TestCase):
     def test_a_cached_picture_is_reused_until_the_model_file_changes(self):
         with tempfile.TemporaryDirectory() as steam, tempfile.TemporaryDirectory() as cache:
@@ -79,29 +76,6 @@ class CacheTests(unittest.TestCase):
             finally:
                 cm.render_side = real
 
-
-class PanelTests(unittest.TestCase):
-    def test_the_real_controllers_replace_the_drawn_ones_and_every_spot_still_works(self):
-        tc = tap.PageDrawingTests()
-        m = tc.model(wsel='x', slot='press')
-        m['assign']['controllers'] = {side: fake_picture(side) for side in ('left', 'right')}
-        image, hits = carbon_dashboard.render_panel(m)
-        actions = {h[4] for h in hits}
-        for side in ('left', 'right'):                                     # one controller at a time (the Hand switch)
-            side_hits = carbon_dashboard.render_panel({**m, 'ui': {**m['ui'], 'hand': side}})[1]
-            for group in ('a', 'b', 'trigger', 'stick', 'pad', 'slide', 'grip'):
-                self.assertIn(f'asg:g:{side}_{group}', {h[4] for h in side_hits}, (side, group))
-        plain = {h[4] for h in carbon_dashboard.render_panel(tc.model(wsel='x', slot='press'))[1]}
-        self.assertEqual({a for a in actions if a.startswith('asg:g:')}, {a for a in plain if a.startswith('asg:g:')})
-
-    def test_the_spots_sit_on_the_pictures_and_do_not_leave_them(self):
-        layout = carbon_dashboard._real_layout(fake_picture('left'), (934, 262))
-        for part, (x, y, rx, ry) in layout.items():
-            self.assertTrue(934 <= x - rx and x + rx <= 934 + cm.OUT_W, part)
-            self.assertTrue(262 <= y - ry and y + ry <= 262 + cm.OUT_H, part)
-        self.assertLess(layout['stick'][2], 30)                                    # sized to the real part, not blown up
-
-
 class DrawingTests(unittest.TestCase):
     def test_the_real_models_draw_when_steam_has_them(self):
         folders = {side: cm.model_folder(side) for side in cm.SIDES}
@@ -122,7 +96,6 @@ class DrawingTests(unittest.TestCase):
             else:
                 self.assertGreater(spots['stick'][0], spots['pad'][0])                   # the right hand is the mirror
             self.assertLess(spots['b'][1], spots['a'][1])                                # B above A on both
-
 
 if __name__ == '__main__':
     unittest.main()

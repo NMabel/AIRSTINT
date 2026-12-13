@@ -2,7 +2,6 @@ import unittest
 from types import SimpleNamespace
 import pacing
 import panel_ui
-import carbon_dashboard
 
 
 class Clock:
@@ -61,14 +60,6 @@ class SettingTests(unittest.TestCase):
         self.assertFalse(panel_ui.is_valid_action('set:panel_rate:15'))
         for key in ('wheel_rate', 'panel_rate', 'desktop_rate'):
             self.assertIn(key, panel_ui.SETTING_KEYS)
-
-    def test_setup_page_offers_all_three_rates(self):
-        model = carbon_dashboard.default_model()
-        model['ui'].update(page='setup')
-        actions = {h[4] for h in carbon_dashboard.hits_for(model)}
-        for key in ('wheel_rate', 'panel_rate', 'desktop_rate'):
-            self.assertIn(f'set:{key}:30', actions)
-            self.assertIn(f'set:{key}:full', actions)
 
 
 if __name__ == '__main__': unittest.main()

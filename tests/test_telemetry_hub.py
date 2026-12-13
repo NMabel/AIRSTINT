@@ -2,7 +2,6 @@ import json
 import socket
 import unittest
 from telemetry import TelemetryHub, encode, send
-import gl_view
 
 
 class Clock:
@@ -76,14 +75,6 @@ class HubTests(unittest.TestCase):
         self.assertEqual(self.hub.live_values(), (5., .1, .2))
         self.clock.t += 2.0
         self.assertIsNone(self.hub.live_values())
-
-
-class SplitTests(unittest.TestCase):
-    def test_static_model_excludes_live_values(self):
-        static, live = gl_view.split_live({'s': {}, 'angle': 3., 'throttle': .5, 'brake': .1, 'hovered': 'x'})
-        self.assertEqual(live, {'angle': 3., 'throttle': .5, 'brake': .1})
-        self.assertNotIn('angle', static)
-        self.assertEqual(static['hovered'], 'x')
 
 
 if __name__ == '__main__': unittest.main()

@@ -1,15 +1,15 @@
 """What each page of the web window shows, as plain data.
 
-The Python app already knows how every page behaves (slipstream_ui.py, slipstream_assign.py, slipstream_controls.py draw them). This module
-reuses that same logic and hands the browser the result as JSON instead of pixels: values, which choices are lit, which keys are disabled and
-the action string each key sends. The page (web/app.js) only draws it, so a setting can never behave differently in the web window.
+The Python app already knows how every page behaves. The headset now shows the same web page, so this module hands the browser the page's
+state as JSON: values, which choices are lit, which keys are disabled and the action string each key sends. The page (web/app.js) only draws
+it, so a setting can never behave differently in the web window or in the headset.
 """
 import hashlib
 import io
 import json
 
 import assign_page
-import carbon_dashboard as cd
+import assign_state
 import controller_art
 import controller_outline
 import controls
@@ -17,18 +17,14 @@ import input_map
 import input_sources
 import panel_ui
 import rig as rig_module
-import slipstream_assign as sa
-import slipstream_palette
-import slipstream_ui as su
-import slipstream_welcome as sw
-import window_layout
+import ui_shared
 
 # every setting a page shows (the profile store and the model path are handled separately)
 SETTING_KEYS = ('mode', 'steering_range', 'deadzone', 'smoothing', 'swap_pedals', 'wheel_visible', 'wheel_width', 'wheel_opacity', 'offset_x',
                 'offset_y', 'offset_z', 'tilt', 'yaw', 'wheel_dynamics', 'resistance_strength', 'wheel_damping', 'ffb_strength', 'reverse_force',
                 'held_response', 'wheel_inertia', 'steer_curve', 'curve_points', 'spawn_distance', 'spawn_drop', 'input_mode', 'wheel_output', 'gamepad',
                 'wheel_rate', 'panel_rate', 'desktop_rate', 'status_style', 'desktop_text', 'model_axis', 'model_flip', 'model_roll', 'wheel_3d',
-                'model_scale', 'model_on', 'game_rev', 'wheel_shading', 'rev_lights', 'rev_glow', 'rev_bloom', 'visual_linear')
+                'model_scale', 'model_on', 'game_rev', 'wheel_shading', 'rev_lights', 'rev_glow', 'rev_bloom', 'visual_linear', 'hand_markers', 'intro')
 UI_KEYS = ('page', 'sub', 'tune_tab', 'hand', 'layer', 'wsel', 'slot', 'ing', 'picking', 'wtab', 'wpage', 'wpart', 'step', 'grp', 'pick',
            'feel_cmp', 'welcome_step', 'profiles_view', 'guide', 'ess')
 FEEL_ENABLED = ('held_response', 'reverse_force', 'resistance_strength', 'wheel_damping', 'wheel_inertia', 'smoothing')
@@ -69,7 +65,7 @@ def profiles_of(s):
 
 
 # ------------------------------------------------------------------------------------------------- feel
-def feel_view(model, panel):
+def feel_view(model):
     s, ui = model['s'], model['ui']
     base = ui.get('feel_base') or {}
     changed = any(base.get(k) is not None and base[k] != s.get(k) for k in panel_ui.FEEL_KEYS)
@@ -81,7 +77,7 @@ def feel_view(model, panel):
     if ui.get('feel_cmp') and base.get('deadzone') is not None:
         saved = [round(controls.response(x, float(base['deadzone']), base.get('steer_curve') or 'linear', base.get('curve_points')), 3) for x in xs]
     half = max(1., float(s['steering_range']))
-    hand = max(-1., min(1., cd.shown_angle(model) / half))
+    hand = max(-1., min(1., ui_shared.shown_angle(model) / half))
     return {'cmp': bool(ui.get('feel_cmp')), 'changed': bool(changed), 'now': now, 'saved': saved, 'hand': round(hand, 3),
             'dot': round(controls.response(hand, dead, curve, points), 3), 'points': list(points),
             'forces': panel_ui.forces_on(s), 'resist': panel_ui.game_resistance(s)}
@@ -168,9 +164,9 @@ def model_3d(model, assets):
     return {'custom': custom, 'glb': glb, 'rev': int(model.get('model_rev') or 0), 'rigkey': _rig_file(model, assets) if custom else None}
 
 
-def assign_view(model, panel, assets):
-    a = sa._Assign(panel, extras=True)
-    p, s = panel, model['s']
+def assign_view(model, assets):
+    a = assign_state.AssignState(model, extras=True)
+    s = model['s']
     wsel, controls_, spots, picture = a.wsel, a.controls, a.spots, a.picture
     linked = set()
     if a.opened and not wsel:
@@ -256,13 +252,13 @@ def assign_view(model, panel, assets):
                 if shape:
                     state, label, sub, action = a.part_info(hand, group)
                     ctl['parts'].append({'part': group, 'state': state, 'label': label, 'sub': sub, 'action': action, 'poly': _poly(controller_outline.outline_polygon(shape))})
-        ctl['live'] = 'stopped' if not p.run else 'active' if model.get('assign_live') else 'inactive'
+        ctl['live'] = 'stopped' if not a.run else 'active' if model.get('assign_live') else 'inactive'
         return ctl
 
     ctls = {side: hand_view(side) for side in ('left', 'right')}          # both controllers are drawn at once, side by side
     ctl = ctls[a.hand]
 
-    return {'wheel': wheel, 'ctl': ctl, 'ctls': ctls, 'tune': _tune_view(a, p), 'drawer': _drawer_view(a, p), 'capture': _capture_view(a, p),
+    return {'wheel': wheel, 'ctl': ctl, 'ctls': ctls, 'tune': _tune_view(a), 'drawer': _drawer_view(a), 'capture': _capture_view(a),
             'wsel': {'id': wsel['id'], 'label': wsel['label']} if wsel else None, 'layer': a.layer}
 
 
@@ -279,15 +275,15 @@ def _ess_view(model, ui, av):
     return view
 
 
-def _capture_view(a, p):
+def _capture_view(a):
     """The banner above the Assign page: what is waiting for a press on the controller, and where a guided run is."""
-    wsel, guide = a.wsel, p.ui.get('guide')
-    live = bool(p.m.get('assign_live'))
-    out = {'live': live, 'waiting': None, 'guide': None, 'last': p.m.get('capture_note') or ''}
+    wsel, guide = a.wsel, a.ui.get('guide')
+    live = bool(a.m.get('assign_live'))
+    out = {'live': live, 'waiting': None, 'guide': None, 'last': a.m.get('capture_note') or ''}
     if a.picking == 'shift':
         out['waiting'] = 'Press the input to use as Shift'
     elif wsel:
-        word = '' if len(wsel['slots']) == 1 else ' · ' + cd._SLOT_WORDS.get(a.slot, a.slot)
+        word = '' if len(wsel['slots']) == 1 else ' · ' + ui_shared._SLOT_WORDS.get(a.slot, a.slot)
         out['waiting'] = f'Press an input on the controller for {wsel["label"]}{word}'
     if guide:
         ids = [i for i in guide['ids'] if i in a.by_id]
@@ -295,7 +291,7 @@ def _capture_view(a, p):
     return out
 
 
-def _tune_view(a, p):
+def _tune_view(a):
     st = a.st
     selected = st['mine'] or a.opened
     title = input_map.label(selected) if selected else 'the input'
@@ -345,9 +341,9 @@ def _btn(label, action, sub=None, on=False, disabled=False, primary=False):
     return {'label': label, 'action': action if not disabled else None, 'sub': sub, 'on': bool(on), 'disabled': bool(disabled), 'primary': bool(primary)}
 
 
-def _drawer_view(a, p):
+def _drawer_view(a):
     st, profile, layer, wsel, slot, used, by_id = a.st, a.profile, a.layer, a.wsel, a.slot, a.used, a.by_id
-    s = p.s
+    s = a.s
     if a.picking == 'shift':
         return {'kind': 'shift', 'eyebrow': 'Second layer', 'title': 'Shift input', 'note': 'Touch the input you will hold to reach the Shifted layer.',
                 'keys': [_btn('No shift', 'bind:shift:none'), _btn('Cancel', 'asg:back')]}
@@ -398,7 +394,7 @@ def _drawer_view(a, p):
                 here = a.slot_key(wsel, sl)
                 number = wsel['numbers'].get(sl)
                 sub = (input_map.short_label(here) if here else 'not set') + (f' · {number}' if number else '')
-                out['slots'].append(_btn(cd._SLOT_WORDS[sl], f'asg:slot:{sl}', sub, on=sl == slot))
+                out['slots'].append(_btn(ui_shared._SLOT_WORDS[sl], f'asg:slot:{sl}', sub, on=sl == slot))
         else:
             number = wsel['numbers'].get(slot)
             out['number'] = f'Wheel button {number}' if number else 'No wheel number yet'
@@ -410,7 +406,7 @@ def _drawer_view(a, p):
     return {'kind': 'profile', 'eyebrow': 'Profile', 'title': profile['name'] + (' · default' if st['default'] else ''), 'keys': keys}
 
 
-def tune_pages(model, panel):
+def tune_pages(model):
     store = model['s'].get('input_profiles') or input_map.new_store(None)
     tuning = input_map.clean_tuning(store.get('tuning'))
     ui = model['ui']
@@ -476,7 +472,7 @@ def settings_view(model):
 
 
 # ------------------------------------------------------------------------------------------------- the whole state
-def build(model, panel, assets):
+def build(model, assets):
     ui = model['ui']
     page = ui.get('page', 'drive')
     out = {'s': settings_of(model['s']), 'profiles': profiles_of(model['s']),
@@ -484,16 +480,16 @@ def build(model, panel, assets):
            'msg': str(model.get('msg') or ''), 'status': model.get('status'), 'recenter': bool(model.get('recenter_pending')),
            'demo': dict(ui['demo']) if ui.get('demo') else None}
     if page == 'feel':
-        out['feel'] = feel_view(model, panel)
+        out['feel'] = feel_view(model)
     elif page == 'wheel':
         out['wheel'] = wheel_view(model, assets)
     elif page == 'buttons':
         sub = ui.get('sub', 'assign')
-        out['ctl'] = {'levels': _levels(model), **tune_pages(model, panel)}
+        out['ctl'] = {'levels': _levels(model), **tune_pages(model)}
         if 'profiles_view' in ui:
             pass
         elif sub == 'assign':
-            av = assign_view(model, panel, assets)
+            av = assign_view(model, assets)
             ess = _ess_view(model, ui, av)
             if ess:
                 out['ctl']['ess'] = ess
@@ -504,11 +500,11 @@ def build(model, panel, assets):
     elif page == 'setup':
         out['set'] = settings_view(model)
         if 'welcome_step' in ui:
-            out['welcome'] = {'step': int(ui['welcome_step']), 'titles': list(sw.TITLES), 'steps': list(sw.STEPS), 'hints': list(sw.HINTS)}
+            out['welcome'] = {'step': int(ui['welcome_step']), 'titles': list(ui_shared.TITLES), 'steps': list(ui_shared.STEPS), 'hints': list(ui_shared.HINTS)}
     out['palette'] = None
     return out
 
 
 def palette_entries():
-    """[index, label, group] for every entry the web window offers; the index is the number palette:go:<n> runs (the window layout entry is Tk-only)."""
-    return [[i, label, group] for i, (label, group, _) in enumerate(slipstream_palette.ENTRIES) if not label.startswith('Window layout')]
+    """[index, label, group] for every entry the web window offers; the index is the number palette:go:<n> runs."""
+    return [[i, label, group] for i, (label, group, _) in enumerate(ui_shared.ENTRIES)]

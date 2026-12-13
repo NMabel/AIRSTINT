@@ -128,6 +128,13 @@
   let prev = null, last = null, lastChangeAt = 0, forceNew = false;
   const sigOf = (v, shown) => [v.steering_range, v.deadzone, v.smoothing, v.steer_curve, text(shown)].join('|');
 
+  /* a disabled row (.set.dis) shows this one-line reason under its label; the .why CSS class hides it while the row is enabled */
+  function setWhy(row, txt) {
+    let el = row.querySelector('.why');
+    if (!el) { const lab = row.querySelector('.lab'); if (!lab) return; el = document.createElement('em'); el.className = 'why'; lab.appendChild(el); }
+    setText(el, txt);
+  }
+
   function render(s) {
     const f = s.feel, v = s.s, custom = v.steer_curve === 'custom';
     serverPts = f.points.slice();
@@ -152,6 +159,14 @@
     const hand = f.hand, a = Math.abs(hand), dot = custom && (drag || local) ? Math.sign(hand) * (a <= v.deadzone ? 0 : customShape((a - v.deadzone) / (1 - v.deadzone), shown)) : f.dot;
     const dx = CX + hand * W / 2, dy = CY - dot * H;
     ['#dot', '#dotRing'].forEach(id => { const c = $(id); c.setAttribute('cx', dx.toFixed(1)); c.setAttribute('cy', dy.toFixed(1)); });
+    $('#dzLbl').style.opacity = dz > 0.5 ? 1 : 0;
+    const why = {
+      held_response: !f.forces && 'Needs Game forces on', reverse_force: !f.forces && 'Needs Game forces on',
+      resistance_strength: !f.forces && 'Needs Game forces on', wheel_damping: !f.forces && 'Needs Game forces on',
+      wheel_inertia: !f.forces ? 'Needs Game forces on' : !f.resist && 'Used in Resistance mode',
+      smoothing: !v.en.smoothing && 'Not used with Game resistance'
+    };
+    $$('[data-en]').forEach(row => setWhy(row, why[row.dataset.en] || ''));
     renderGizmos(custom, shown, v.deadzone);
     $('#curveTools').hidden = !custom;
     $('#curveUndo').disabled = !history.length;

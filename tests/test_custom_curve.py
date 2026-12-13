@@ -3,7 +3,7 @@ import unittest
 import controls
 import panel_ui
 import web_ui
-from test_slipstream_ui import model
+from model_helper import model
 
 
 class CustomCurveTests(unittest.TestCase):

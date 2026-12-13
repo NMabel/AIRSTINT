@@ -1,9 +1,8 @@
-import time
 import unittest
 from unittest.mock import MagicMock, patch
 import overlay
 import pacing
-import carbon_dashboard
+import model_helper
 
 
 class Clock:
@@ -11,29 +10,41 @@ class Clock:
     def __call__(self): return self.t
 
 
-def make(wheel_rate='full', panel_rate='full', hz=90, gpu=False):
+class FakeWebPanelView:
+    """Stands in for the browser-backed worker: records what Overlay asks of it, starts nothing."""
+    def __init__(self, api, vr, handle, panel_url, panel=None):
+        self.api, self.vr, self.handle, self.panel_url = api, vr, handle, panel_url
+        self.failed = False
+        self.error = None
+        self.backend = 'web'
+        self.frames = 0
+        self.restarts = 0
+        self.set_state_calls = []
+        self.laser_calls = []
+        self.started = self.stopped = self.joined = False
+
+    def start(self): self.started = True
+    def set_state(self, dashboard_open, panel_visible, hmd_hz): self.set_state_calls.append((dashboard_open, panel_visible, hmd_hz))
+    def laser(self, kind, x, y): self.laser_calls.append((kind, x, y))
+    def stop(self): self.stopped = True
+    def join(self, timeout=None): self.joined = True
+
+
+def make(wheel_rate='full', panel_rate='full', hz=90):
     vr = MagicMock()
     vr.VROverlay.return_value.createOverlay.return_value = 1
     vr.VROverlay.return_value.createDashboardOverlay.return_value = (2, 3)
     vr.HmdMatrix34_t.side_effect = lambda: MagicMock(m=[[0] * 4 for _ in range(3)])
-    ov = overlay.Overlay(vr, (0, 1, 0), (1, 0, 0), (0, 1, 0), hmd_hz=hz, wheel_rate=wheel_rate, panel_rate=panel_rate, gpu=gpu)
+    with patch('web_panel_view.WebPanelView', FakeWebPanelView):
+        ov = overlay.Overlay(vr, (0, 1, 0), (1, 0, 0), (0, 1, 0), hmd_hz=hz, wheel_rate=wheel_rate, panel_rate=panel_rate)
     ov.api.isOverlayVisible.return_value = False
     clock = Clock()
-    for name in ('wheel_gate', 'panel_gate', 'closed_gate'):
-        getattr(ov, name).clock = clock
+    ov.wheel_gate.clock = clock
     return ov, vr, clock
 
 
 def view():
-    return {'s': carbon_dashboard.default_model()['s'], 'paused': False, 'tracking': (True, True), 'output': None, 'msg': ''}
-
-
-def wait_for(cond, seconds=3.0):
-    end = time.monotonic() + seconds
-    while time.monotonic() < end:
-        if cond(): return True
-        time.sleep(.01)
-    return False
+    return {'s': model_helper.default_model()['s'], 'paused': False, 'tracking': (True, True), 'output': None, 'msg': ''}
 
 
 class OverlayPacingTests(unittest.TestCase):
@@ -56,73 +67,13 @@ class OverlayPacingTests(unittest.TestCase):
         finally:
             ov.close()
 
-    def test_wheel_and_panel_caps_are_independent(self):
+    def test_wheel_cap_is_the_only_rate_limit(self):
         ov, vr, clock = make('30', 'full', hz=90)
         try:
-            ov.ui['page'] = 'drive'
             transforms = self.count_transforms(ov, clock, 90)
-            self.assertAlmostEqual(transforms, 30, delta=2)                       # wheel capped
-            self.assertGreater(ov.worker.frames + (1 if ov.worker.pending else 0), 0)  # panel still being drawn
-        finally:
-            ov.close()
-
-    def test_panel_is_rendered_off_the_control_thread_and_hits_follow(self):
-        ov, vr, clock = make()
-        try:
-            import threading
-            seen = []
-            real = overlay.render_panel
-            def slow(model):
-                seen.append(threading.current_thread().name)
-                time.sleep(.2)
-                return real(model)
-            with patch.object(overlay, 'render_panel', slow):
-                clock.t += 1
-                started = time.monotonic()
-                ov.render(0, view(), dashboard_open=True)
-                self.assertLess(time.monotonic() - started, .1)                  # the caller is not blocked by the redraw
-                self.assertTrue(wait_for(lambda: ov.worker.frames >= 1))
-            self.assertEqual(seen, ['airstint-panel'])
-            self.assertTrue(ov.hits)
-            self.assertTrue(ov.api.setOverlayRaw.called)
-        finally:
-            ov.close()
-
-    def test_only_the_newest_request_is_drawn_after_a_slow_frame(self):
-        ov, vr, clock = make()
-        try:
-            drawn = []
-            real = overlay.render_panel
-            def slow(model):
-                drawn.append(model['angle'])
-                time.sleep(.15)
-                return real(model)
-            ui_pages = ('drive', 'wheel', 'feel', 'buttons')
-            with patch.object(overlay, 'render_panel', slow):
-                for i, page in enumerate(ui_pages):
-                    clock.t += 1
-                    ov.ui['page'] = page
-                    ov.render(float(i), view(), dashboard_open=True)
-                    time.sleep(.01)
-                self.assertTrue(wait_for(lambda: len(drawn) >= 2 and ov.worker.pending is None and ov.worker.frames >= 2))
-            self.assertLessEqual(len(drawn), 3)    # intermediate requests were dropped, not queued
-        finally:
-            ov.close()
-
-    def test_hidden_dashboard_only_refreshes_slowly_and_without_live_values(self):
-        ov, vr, clock = make()
-        try:
-            ov.ui['page'] = 'drive'
-            clock.t += 1
-            ov.render(0, view(), dashboard_open=False)
-            first = ov.worker.frames
-            wait_for(lambda: ov.worker.frames >= first + 1)
-            before = ov.worker.frames
-            for i in range(50):                                    # 50 frames of moving wheel at 90 Hz (~0.55 s)
-                clock.t += 1 / 90
-                ov.render(i, view(), dashboard_open=False)
-            time.sleep(.3)
-            self.assertLessEqual(ov.worker.frames - before, 1)
+            self.assertAlmostEqual(transforms, 30, delta=2)                  # the wheel is capped
+            frames = int(90 * 2.0)
+            self.assertEqual(len(ov.worker.set_state_calls), frames)         # the panel is still told every frame
         finally:
             ov.close()
 
@@ -130,7 +81,9 @@ class OverlayPacingTests(unittest.TestCase):
         ov, vr, clock = make()
         worker = ov.worker
         ov.close()
-        self.assertFalse(worker.is_alive())
+        self.assertTrue(worker.stopped)
+        self.assertTrue(worker.joined)
+        self.assertIsNone(ov.worker)
 
 
 if __name__ == '__main__': unittest.main()

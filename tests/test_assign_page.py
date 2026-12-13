@@ -4,7 +4,6 @@ import copy
 import unittest
 
 import assign_page as ap
-import carbon_dashboard
 import input_map as im
 import panel_ui
 
@@ -29,7 +28,6 @@ def apply(s, action):
     changes = panel_ui.reduce(s, action)
     s.update(changes)
     return changes
-
 
 class PageStateTests(unittest.TestCase):
     def test_selecting_a_control_twice_lets_go_of_it_and_a_slot_can_be_chosen(self):
@@ -72,7 +70,6 @@ class PageStateTests(unittest.TestCase):
         ui = panel_ui.new_ui()
         panel_ui.apply_ui(ui, 'asg:w:../../etc:press')
         self.assertIsNone(ui['wsel'])
-
 
 class BindTests(unittest.TestCase):
     def test_assigning_changes_the_active_profile_and_moves_the_page_to_the_next_slot(self):
@@ -164,7 +161,6 @@ class BindTests(unittest.TestCase):
         copy_['input_profiles']['profiles'][0]['name'] = 'changed'
         self.assertEqual(source['input_profiles']['profiles'][0]['name'], 'Everyday')
 
-
 class ViewTests(unittest.TestCase):
     def test_controls_list_only_what_can_be_given_an_input(self):
         controls = ap.controls_for(RIG)
@@ -183,62 +179,7 @@ class ViewTests(unittest.TestCase):
         self.assertLess(spots['x'][1], spots['dial'][1])        # and higher up is higher up (smaller y)
         self.assertTrue(all(0 <= x <= 1 and 0 <= y <= 1 for x, y in spots.values()))
 
-
 class PageDrawingTests(unittest.TestCase):
-    def model(self, rig=RIG, **ui):
-        from PIL import Image
-        view = {'controls': ap.controls_for(rig), 'spots': ap.hotspots(rig), 'picture': Image.new('RGBA', (256, 256), (0, 0, 0, 0)), 'rig': rig}
-        m = carbon_dashboard.default_model(assign=view)
-        m['s']['input_profiles'] = im.new_store(rig)
-        m['ui'].update(page='buttons', **ui)
-        return m
-
-    def test_every_state_draws_and_every_pressable_thing_has_an_action_the_panel_understands(self):
-        states = [{}, {'wsel': 'dial', 'slot': 'ccw'}, {'wsel': 'pad', 'slot': 'up', 'ing': 'right_pad'}, {'wsel': 'x', 'slot': 'press', 'layer': 1},
-                  {'picking': 'shift'}, {'ing': 'left_stick'}, {'sub': 'list'}]
-        for ui in states:
-            image, hits = carbon_dashboard.render_panel(self.model(**ui))
-            self.assertEqual(image.size, (carbon_dashboard.WIDTH, carbon_dashboard.HEIGHT))
-            for hit in hits:
-                action = hit[4]
-                if action.startswith(('asg:', 'bind:')):
-                    self.assertTrue(panel_ui.is_ui_action(action) or panel_ui.is_valid_action(action), (ui, action))
-
-    def test_a_model_with_no_named_parts_gets_numbered_keys(self):
-        model = self._plain()
-        _, hits = carbon_dashboard.render_panel(model)
-        self.assertNotIn('asg:wheelgrid', {hit[4] for hit in hits})              # no picture of a wheel that is not the one in use
-        wheel_keys = {h[4] for h in hits if h[4].startswith('asg:w:wheel_button_')}
-        self.assertEqual(len(wheel_keys), 32)
-
-    def _plain(self):
-        m = carbon_dashboard.default_model()
-        m['ui'].update(page='buttons')
-        return m
-
-    def test_clicking_a_wheel_control_then_an_input_assigns_it(self):
-        s = settings()
-        s['_ui'] = ui = panel_ui.new_ui()
-        ui.update(page='buttons')
-        m = self.model()
-        m['s'], m['ui'] = s, ui
-        hits = {h[4] for h in carbon_dashboard.render_panel(m)[1]}
-        self.assertIn('asg:w:x:press', hits)
-        apply(s, 'asg:w:x:press')
-        m['ui'] = ui
-        hits = {h[4] for h in carbon_dashboard.render_panel(m)[1]}
-        self.assertIn('asg:g:right_a', hits)
-        apply(s, 'asg:g:right_a')
-        m['ui'] = ui
-        hits = {h[4] for h in carbon_dashboard.render_panel(m)[1]}
-        assign = next(a for a in hits if a.startswith('bind:set:0:right_a:'))
-        apply(s, assign)
-        profile = ap.active(s['input_profiles'])
-        self.assertEqual((profile['layers'][0]['right_a']['control'], profile['layers'][0]['right_a']['slot']), ('x', 'press'))
-        m['ui'] = ui
-        hits = {h[4] for h in carbon_dashboard.render_panel(m)[1]}
-        self.assertIn('asg:w:x:press', hits)
-
     def test_the_tuning_page_steps_the_numbers_and_draws(self):
         s = settings()
         apply(s, 'bind:tune:touch_delay_ms:down')
@@ -247,12 +188,6 @@ class PageDrawingTests(unittest.TestCase):
         self.assertEqual(s['input_profiles']['tuning']['pad_hard'], 0.65)
         self.assertFalse(ap.valid_bind('tune:nothing:up'))
         self.assertFalse(ap.valid_bind('tune:pad_hard:sideways'))
-        m = self.model(sub='tune')
-        m['s'] = s
-        image, hits = carbon_dashboard.render_panel(m)
-        actions = {h[4] for h in hits}
-        self.assertIn('bind:tune:touch_delay_ms:up', actions)
-        self.assertIn('asg:sub:assign', actions)
 
     def test_every_part_of_a_controller_opens_a_drawer_with_its_inputs(self):
         self.assertEqual(ap.group_inputs('left', 'a'), ['left_a', 'left_a_touch'])
@@ -273,12 +208,6 @@ class PageDrawingTests(unittest.TestCase):
         self.assertEqual(s['input_profiles']['hold'], im.clean_hold(None))
         for bad in ('hold:left:0:nonsense', 'hold:middle:0:squeeze', 'holddel:left:9', 'holdadd:up'):
             self.assertFalse(ap.valid_bind(bad), bad)
-        m = self.model(sub='hold')
-        m['s'] = s
-        _, hits = carbon_dashboard.render_panel(m)
-        self.assertIn('bind:hold:right:0:grip_touch', {h[4] for h in hits})
-        self.assertIn('asg:sub:hold', {h[4] for h in carbon_dashboard.render_panel(self.model())[1]})
-
 
     def test_the_fingers_tab_and_the_two_finger_groups(self):
         ui = panel_ui.new_ui()
@@ -293,39 +222,6 @@ class PageDrawingTests(unittest.TestCase):
         s = settings()
         apply(s, 'bind:tune:middle_curl:up')
         self.assertEqual(s['input_profiles']['tuning']['middle_curl'], 0.55)
-        m = self.model(sub='tune', tune_tab='fingers')
-        m['s'] = s
-        m['assign_levels'] = [0] * 18 + [0.1, 0.2, 0.93, 0.4, 0.55] + [0.0] * 5
-        _, hits = carbon_dashboard.render_panel(m)
-        actions = {h[4] for h in hits}
-        self.assertIn('bind:tune:pinky_hard:down', actions)
-        self.assertIn('asg:tunetab:general', actions)
-        _, hits = carbon_dashboard.render_panel(self.model(sub='tune'))
-        self.assertIn('asg:tunetab:fingers', {h[4] for h in hits})
-        _, hits = carbon_dashboard.render_panel(self.model(wsel='x', slot='press', ing='left_curl'))
-        self.assertTrue({f'bind:set:0:left_{f}_curl:x:press:press' for f in im.FINGERS} <= {h[4] for h in hits})
-
-
-    def test_the_functions_are_keys_above_the_wheel_and_a_chosen_function_draws_its_drawer(self):
-        _, hits = carbon_dashboard.render_panel(self.model())
-        actions = {h[4] for h in hits}
-        for f in ('stick_left_axes', 'stick_right_axes', 'wheel_toggle'):
-            self.assertIn(f'asg:w:{f}:fn', actions)
-        _, hits = carbon_dashboard.render_panel(self.model(wsel='stick_left_axes', slot='fn'))
-        actions = {h[4] for h in hits}
-        self.assertIn('bind:start:left:next', actions)
-        self.assertIn('asg:done', actions)
-        _, hits = carbon_dashboard.render_panel(self.model(wsel='stick_left_axes', slot='fn', ing='left_stick'))
-        actions = {h[4] for h in hits}
-        self.assertTrue(any(a.startswith('bind:set:0:left_stick_up:stick_left_axes:fn') for a in actions))      # the left stick is no longer fixed
-
-    def test_touching_a_used_input_with_nothing_chosen_selects_the_control_it_sends(self):
-        s = settings(im.generic_rig())
-        m = self.model(im.generic_rig())
-        m['s'] = s
-        hits = {h[4] for h in carbon_dashboard.render_panel(m)[1]}
-        self.assertIn('asg:w:wheel_button_1:press', hits)         # Left A sends wheel button 1 in the starter profile; a hit for it exists
-
 
 if __name__ == '__main__':
     unittest.main()

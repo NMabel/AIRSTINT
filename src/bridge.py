@@ -258,6 +258,8 @@ def main():
     parser.add_argument('--model-roll', type=float, default=0)
     parser.add_argument('--model-scale', type=float, default=100)
     parser.add_argument('--model-off', action='store_true')
+    parser.add_argument('--hand-markers-off', action='store_true')   # the light-blue spheres on your hands in VR stay hidden
+    parser.add_argument('--panel-url', default='')                   # the web page the headset panel can load (not used yet)
     parser.add_argument('--game-rev', action='store_true')      # rev lights follow the game's engine (F1 2013 UDP telemetry for now)
     args = parser.parse_args()
     try: button_map = validate_button_map(json.loads(json_argument(args.button_map)))
@@ -351,7 +353,7 @@ def main():
         hmd_hz, hz_checked = pacing.hmd_refresh_hz(vr, system), time.monotonic()
         desktop_hz = pacing.monitor_refresh_hz()
         last_stats = time.monotonic()
-        overlay = Overlay(vr, center, right, up, args.wheel_width, args.wheel_opacity, hmd_hz, args.wheel_rate, args.panel_rate)
+        overlay = Overlay(vr, center, right, up, args.wheel_width, args.wheel_opacity, hmd_hz, args.wheel_rate, args.panel_rate, panel_url=args.panel_url)
         try:
             from hand_markers import HandMarkers
             markers = HandMarkers(vr)                          # two tiny light-blue spheres on your hands, fading with distance from the wheel
@@ -385,7 +387,8 @@ def main():
                  'wheel_model': args.wheel_model, 'model_axis': args.model_axis, 'model_flip': bool(args.model_flip),
                  'model_roll': float(args.model_roll), 'wheel_3d': bool(args.wheel_3d),
                  'model_scale': float(args.model_scale), 'model_on': not args.model_off, 'game_rev': bool(args.game_rev), 'wheel_shading': args.wheel_shading,
-                 'visual_linear': not args.visual_curved, 'rev_lights': not args.rev_off, 'rev_glow': float(args.rev_glow), 'rev_bloom': float(args.rev_bloom)}
+                 'visual_linear': not args.visual_curved, 'rev_lights': not args.rev_off, 'rev_glow': float(args.rev_glow), 'rev_bloom': float(args.rev_bloom),
+                 'hand_markers': not args.hand_markers_off, 'intro': True}   # intro is a desktop-window setting; the bridge only carries it so the keys match
         game_listener, rev_state = None, None
         stereo, use_3d, last_width, rig_demo, rig_seen = None, False, None, False, None
         rig_highlight = None
@@ -578,7 +581,7 @@ def main():
                     try:
                         markers.update({'left': controller_position(vr, system, poses, vr.TrackedControllerRole_LeftHand),
                                         'right': controller_position(vr, system, poses, vr.TrackedControllerRole_RightHand)},
-                                       center, overlay.width, head_position(vr, poses), visible and not dashboard_open)
+                                       center, overlay.width, head_position(vr, poses), visible and not dashboard_open and panel['hand_markers'])
                     except Exception as exc:
                         print(f'Hand markers stopped ({type(exc).__name__}: {exc})', flush=True)
                         markers.close()

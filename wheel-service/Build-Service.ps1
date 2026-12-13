@@ -6,6 +6,7 @@ $env:TMP = $env:TEMP
 $env:NUGET_PACKAGES = Join-Path $project '.build\nuget'
 $env:NUGET_HTTP_CACHE_PATH = Join-Path $project '.build\nuget-http'
 $dotnet = Join-Path $project 'hidmaestro-probe\dotnet\dotnet.exe'
+if (-not (Test-Path -LiteralPath $dotnet)) { $found = Get-Command dotnet -ErrorAction SilentlyContinue; if ($found) { $dotnet = $found.Source } }   # a public clone has no local SDK folder: use the installed .NET 10 SDK
 $package = Join-Path $PSScriptRoot 'package'
 & $dotnet publish (Join-Path $PSScriptRoot 'AirstintWheelService.csproj') -c Release -r win-x64 --self-contained true -o $package
 if ($LASTEXITCODE) { throw 'Service publish failed.' }

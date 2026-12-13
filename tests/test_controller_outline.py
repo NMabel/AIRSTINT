@@ -4,22 +4,12 @@ import unittest
 
 os.environ['AIRSTINT_NO_PICTURES'] = '1'                  # tests never draw from the real Steam install unless they say so
 
-from PIL import Image
-
-import carbon_dashboard
 import controller_outline as co
-import test_assign_page as tap
 
 MINI = '''<svg viewBox="0 0 376 545.1"><style>.st0{fill:none;stroke:#FEFEFE;stroke-width:0.4252;}.st1{fill:none;stroke:#FFFFFF;stroke-width:1.5;}</style>
 <g><line class="st0" x1="10" y1="10" x2="110" y2="10"/></g>
 <g><path class="st1" d="M20,50c10,0,20,10,30,10s20-10,30-10l0,40z"/></g>
 <polyline class="st0" points="200,200 250,220 300,200"/></svg>'''
-
-
-def outlines_for_test():
-    return {side: {'image': Image.new('RGBA', (co.OUT_WIDTH, round(co.OUT_WIDTH * co.HEIGHT / co.WIDTH)), (200, 210, 220, 60)), 'scale': co.OUT_WIDTH / co.WIDTH, 'size': (co.OUT_WIDTH, 590)}
-            for side in ('left', 'right')}
-
 
 class DrawingTests(unittest.TestCase):
     def test_paths_are_read_with_absolute_and_relative_curves_and_closing(self):
@@ -79,7 +69,6 @@ class DrawingTests(unittest.TestCase):
                 image = co.draw(handle.read(), width=300)
             self.assertGreater(image.getchannel('A').getbbox()[2], 250)
 
-
 class RegionTests(unittest.TestCase):
     def test_a_point_is_in_a_rotated_ellipse_or_a_polygon_only_when_it_really_is(self):
         ellipse = ('ellipse', 100.0, 100.0, 40.0, 10.0, 45.0)
@@ -106,60 +95,6 @@ class RegionTests(unittest.TestCase):
             for part in co.PILLS:
                 x, y = co.pill(side, part)
                 self.assertTrue(30 <= x <= co.WIDTH - 30 and 15 <= y <= co.HEIGHT - 15, (side, part))
-
-
-class PanelTests(unittest.TestCase):
-    def setUp(self):
-        self.tc = tap.PageDrawingTests()
-
-    def model(self, **ui):
-        m = self.tc.model(**ui)
-        m['assign']['outlines'] = outlines_for_test()
-        return m
-
-    def test_every_group_of_both_controllers_can_be_clicked_and_the_shapes_travel_with_the_hits(self):
-        for side in ('left', 'right'):                                     # the window shows one controller at a time: the Hand switch picks it
-            _, hits = carbon_dashboard.render_panel(self.model(wsel='x', slot='press', hand=side))
-            actions = {h[4] for h in hits}
-            for group in ('a', 'b', 'trigger', 'stick', 'pad', 'slide', 'grip'):
-                self.assertIn(f'asg:g:{side}_{group}', actions, (side, group))
-            shaped = {h[4] for h in hits if len(h) == 6}
-            self.assertEqual(shaped, {f'asg:g:{side}_{g}' for g in ('a', 'b', 'trigger', 'stick', 'pad', 'grip')})
-            plain = {h[4] for h in carbon_dashboard.render_panel(self.tc.model(wsel='x', slot='press', hand=side))[1]}
-            self.assertLessEqual({a for a in plain if a.startswith('asg:g:')}, {a for a in actions if a.startswith('asg:g:')})       # the drawn outline adds the finger pills
-
-    def test_the_pointer_only_counts_inside_the_shape_not_the_box_around_it(self):
-        _, hits = carbon_dashboard.render_panel(self.model(hand='left'))
-        pad = next(h for h in hits if h[4] == 'asg:g:left_pad')
-        x1, y1, x2, y2, _, shape = pad
-        cx, cy = (x1 + x2) / 2, (y1 + y2) / 2
-        self.assertEqual(carbon_dashboard.button_at(cx, cy, hits, flip=False), 'asg:g:left_pad')
-        corner = (x1 + 1, y1 + 1)                                                 # inside the box, outside the tilted oval
-        self.assertNotEqual(carbon_dashboard.button_at(*corner, hits, flip=False), 'asg:g:left_pad')
-
-    def test_a_small_part_wins_over_the_bigger_one_it_overlaps(self):
-        _, hits = carbon_dashboard.render_panel(self.model(hand='left'))
-        a = next(h for h in hits if h[4] == 'asg:g:left_a')
-        self.assertEqual(carbon_dashboard.button_at((a[0] + a[2]) / 2, (a[1] + a[3]) / 2, hits, flip=False), 'asg:g:left_a')
-
-    def test_hovering_and_every_state_draw_without_trouble_and_stay_inside_the_panel(self):
-        for ui, hover in (({}, 'asg:g:left_pad'), (dict(wsel='x', slot='press'), 'asg:g:right_grip'), (dict(wsel='x', slot='press', ing='right_pad'), 'asg:g:right_curl'),
-                          (dict(picking='shift'), 'asg:g:left_stick')):
-            m = self.model(**ui)
-            m['hovered'] = hover
-            image, hits = carbon_dashboard.render_panel(m)
-            self.assertEqual(image.size, (carbon_dashboard.WIDTH, carbon_dashboard.HEIGHT))
-            for hit in hits:
-                self.assertTrue(0 <= hit[0] <= hit[2] <= carbon_dashboard.WIDTH and 0 <= hit[1] <= hit[3] <= carbon_dashboard.HEIGHT, hit)
-
-    def test_hovering_a_part_changes_the_picture(self):
-        plain, _ = carbon_dashboard.render_panel(self.model())
-        m = self.model(hand='left')
-        m['hovered'] = 'asg:g:left_pad'
-        lit, _ = carbon_dashboard.render_panel(m)
-        self.assertNotEqual(carbon_dashboard.render_panel(self.model(hand='left'))[0].tobytes(), lit.tobytes())
-
-
 
 class FindingRegionsTests(unittest.TestCase):
     def test_a_fill_stops_at_lines_and_reports_a_leak(self):
@@ -210,25 +145,6 @@ class FindingRegionsTests(unittest.TestCase):
         self.assertEqual(filled['left']['pad'], poly)
         guide_only = co.fill_gaps({'left': {'pad': co.region('left', 'pad')}, 'right': {'pad': co.region('right', 'pad')}})
         self.assertEqual(guide_only['left']['pad'][0], 'ellipse')                # neither found: the guides stay
-
-
-class DrawnFromFoundShapesTests(unittest.TestCase):
-    def test_the_panel_uses_the_found_shape_for_what_it_draws_and_what_it_hits(self):
-        tc = tap.PageDrawingTests()
-        m = tc.model(hand='left')
-        out = outlines_for_test()
-        triangle = ('poly', [(250.0, 100.0), (290.0, 100.0), (270.0, 130.0)])
-        out['left']['regions'] = {'pad': triangle}
-        m['assign']['outlines'] = out
-        _, hits = carbon_dashboard.render_panel(m)
-        pad = next(h for h in hits if h[4] == 'asg:g:left_pad')
-        k = 235 / co.WIDTH                                                     # the Assign page draws the controller 235 px across at (794, 412)
-        ox, oy = 794, 412
-        self.assertEqual(len(pad[5][1]), 3)
-        self.assertAlmostEqual(pad[5][1][0][0], ox + 250.0 * k, delta=0.2)
-        self.assertEqual(carbon_dashboard.button_at(ox + 270 * k, oy + 112 * k, hits, flip=False), 'asg:g:left_pad')
-        self.assertNotEqual(carbon_dashboard.button_at(ox + 252 * k, oy + 128 * k, hits, flip=False), 'asg:g:left_pad')       # a corner of the guide the triangle does not have
-
 
 if __name__ == '__main__':
     unittest.main()

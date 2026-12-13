@@ -64,6 +64,7 @@
     $('#vpTools').hidden = !show3d || !w.custom;
     $('#followRow').hidden = !w.custom;
     $('#vpCta').hidden = !!w.custom;
+    $('#loadModel').hidden = !w.custom;
     $('#vpLoading').hidden = st !== 'loading';
     const picture = w.custom ? `img/model.png?k=${w.rev}` : 'img/builtin-wheel.png';
     if (!show3d && picture && flatImg.getAttribute('src') !== picture) flatImg.setAttribute('src', picture);
@@ -98,7 +99,7 @@
     $('#revHelp').hidden = !none;
     V.ledLook(v.rev_lights, v.rev_glow / 100, v.rev_bloom / 100);
     if (has) {
-      setText($('#revHint'), `${w.rev_leds} lights · ${v.rev_lights ? 'on' : 'off'}`);
+      setText($('#revHint'), `${w.rev_leds} lights · ${v.rev_lights ? 'on' : 'off, turn on to change glow'}`);
       $('#revBlock .revpair').classList.toggle('dis', !v.rev_lights);
     }
     if (none) {

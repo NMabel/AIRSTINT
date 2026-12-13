@@ -73,7 +73,7 @@
         ${D.start}
         <ol class="steps">
           <li><b>SteamVR.</b> Open SteamVR and switch on your headset and controllers. <b>Check SteamVR</b> (Settings) confirms Windows can see them.</li>
-          <li><b>Wheel service.</b> A racing wheel in a game needs the AIRSTINT Wheel Service, installed once by running <b>Install-AIRSTINT-Wheel.cmd</b> from the AIRSTINT folder (Windows asks for permission). Then pick the game output: <b>Wheel</b>, <b>Xbox pad</b>, <b>Both</b> or <b>None</b>. ViGEmBus is optional (its author has retired it): it is only needed for the Xbox pad output.</li>
+          <li><b>Wheel service.</b> A racing wheel in a game needs the AIRSTINT Wheel Service, installed once by running <b>Install-AIRSTINT-Wheel.cmd</b> from the AIRSTINT folder (Windows asks for permission). Then pick the game output: <b>Wheel</b>, <b>Xbox pad</b>, <b>Both</b> or <b>None</b>. ViGEmBus (a small driver that the Xbox pad output uses; its author has retired it) is optional: only the Xbox pad output needs it.</li>
           <li><b>Controllers.</b> Start the controls (<b>Start controls</b> on Drive, or from the title bar), then open the SteamVR bindings to review the actions for your controllers.</li>
           <li><b>Pedals.</b> Pull the controls you bound to throttle and brake and watch the readings.</li>
           <li><b>Recenter.</b> Close the SteamVR dashboard, look where you want the wheel and press <b>Recenter</b>. It appears after the countdown.</li>
@@ -109,12 +109,13 @@
         </ul>
         <h3>Grip, finger curls and extra buttons</h3>
         <p>Grip touch, hard squeeze, tap, each finger's curl and each finger's hard curl are inputs of their own. They have no wheel control, so each can send an <b>Extra button</b>: open <b>Extra buttons</b> under the wheel (the Functions row), pick a number, then pick the controller input. Until you bind one, an input sends nothing. A tap goes to whichever control you bind it to, such as a paddle.</p>
-        <p class="note">joy.cpl shows Windows buttons 1 to 32 only. The wheel has 32 buttons, so extra buttons numbered above 32 do not reach the game through it. For squeezes that barely register, the <b>Hard squeeze</b> level goes down to 5%.</p>
-        <h3>What Windows sees (joy.cpl)</h3>
+        <p class="note">The Windows Game Controllers window (joy.cpl) shows buttons 1 to 32 only. The wheel has 32 buttons, so extra buttons numbered above 32 do not reach the game through it. For squeezes that barely register, the <b>Hard squeeze</b> level goes down to 5%.</p>
+        <h3>What Windows sees (the Game Controllers window, joy.cpl)</h3>
         <ul>
           <li><b>Steering</b>, <b>Throttle</b> and <b>Brake</b> each have a bar of their own: Z axis, Slider and Z rotation.</li>
-          <li>The <b>left thumbstick</b> is the X/Y cross box and the <b>right thumbstick</b> is X and Y rotation, once the stick is set to analog axes (new profiles start that way). <b>Controls, Touch &amp; press, Thumbstick dead zone</b> (5% to begin with) stops a stick that rests a little off centre from drifting. <b>Settings, Advanced, Flip axes</b> mirrors any output (steering, throttle, brake or a stick axis) if a game or joy.cpl shows it the wrong way round. To see every axis and both hats, <b>Settings, Open gamepad tester</b> opens a tester page in your browser (it asks first).</li>
-          <li>The wheel has <b>two POV hats</b>. Give a trackpad's four directions to H1 or H2 under Extra buttons and hats on Assign. Hat 1 is also what the wheel's own D-pad sends. Windows sees them as POV hat 1 and POV hat 2, each with all eight directions.</li>
+          <li>The wheel has <b>seven axes</b>. The Windows Game Controllers window (joy.cpl) shows only six, so one axis has no bar there.</li>
+          <li>The <b>left thumbstick</b> is the X/Y cross box and the <b>right thumbstick</b> is X and Y rotation, once the stick is set to analog axes (new profiles start that way). <b>Controls, Touch &amp; press, Thumbstick dead zone</b> (5% to begin with) stops a stick that rests a little off centre from drifting. <b>Settings, Advanced, Flip axes</b> mirrors any output (steering, throttle, brake or a stick axis) if a game or the Game Controllers window (joy.cpl) shows it the wrong way round. To see every axis and both hats, <b>Settings, Open gamepad tester</b> opens a tester page in your browser (it asks first).</li>
+          <li>The wheel has <b>two POV hats</b> (the four-way pads Windows calls hats). Give a trackpad's four directions to H1 or H2 under Extra buttons and hats on Assign. Hat 1 is also what the wheel's own D-pad sends. Windows sees them as POV hat 1 and POV hat 2, each with all eight directions.</li>
         </ul>
         <h3>Profiles</h3>
         <p>A binding profile is a saved set of bindings. On Controls, the chip with the profile's name opens the profile menu: switch, make a new one, set the default or start over. <b>Manage profiles</b> is in that menu and in the title-bar Profile menu.</p>
@@ -180,7 +181,7 @@
         <h3>RPM lights</h3>
         <p>Each light is its own object with its own material, named <b>Rev</b>, <b>RPM</b> or <b>Shift</b> + <b>LED</b>, <b>Light</b> or <b>Lamp</b> + its number: <code>Rev LED 03</code>, <code>RPM_Light_3</code> and <code>Shift LED 1</code> all work. Number 1 comes on first and the last number at the limit. The colour is the material's <b>Base Color</b>, so make them green, then yellow, then red, or however you like.</p>
         <p>The script <code>tools/blender/make_rev_leds.py</code> in the AIRSTINT folder creates ten numbered lights under an empty called <code>Rev LEDs</code>. Move that empty to where the lights sit on your wheel.</p>
-        <h3>Pivots and orientation</h3>
+        <h3>Pivots (where each part turns) and orientation</h3>
         <ul>
           <li>Put each object's <b>origin</b> where it turns or presses from: a paddle's hinge, a button's centre. Blender's Set Origin does it.</li>
           <li>Export <b>glTF Binary (.glb)</b> with the wheel's front facing +Z (front towards -Y with +Y Up ticked). The size you model is the size it is shown at: a 30 cm wheel is 0.30 m.</li>
