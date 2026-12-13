@@ -8,14 +8,14 @@ import sys
 import time
 import unittest
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 import bridge
 from xinput_reader import XInputReader
 
 @unittest.skipUnless(os.environ.get('VC_TEST_VIRTUAL_PAD') == '1', 'requires explicit virtual-gamepad test')
 class RealGamepadBridgeTest(unittest.TestCase):
     def test_simulated_vr_reaches_windows_and_resets(self):
-        import openvr, vgamepad, overlay, action_input
+        import openvr, vgamepad, overlay, action_input, hand_markers
         reader = XInputReader()
         pad = None
         try:
@@ -46,17 +46,21 @@ class RealGamepadBridgeTest(unittest.TestCase):
                         poses[index].mDeviceToAbsoluteTracking.m[1][3]=direction*math.sin(angle)
             class Actions:
                 def __init__(self, vr): pass
+                def bound_labels(self): return {}
                 def read(self): return {
                     'left':(True,True,.25),'right':(True,True,.75),
-                    'buttons':{'right_a':True}, 'bindings':{},
+                    'buttons':{'button_03':True}, 'bound':{},
                     'sticks':{'left':(0.,0.),'right':(0.,0.)},
                     'stick_active':{'left':False,'right':False}, 'pads':{},
                 }
             class Overlay:
-                def __init__(self, *args): pass
+                def __init__(self, *args, **kwargs): self.width = .52
                 def actions(self): return []
                 def dashboard_visible(self): return False
                 def set_visible(self, *args): pass
+                def set_wheel_picture(self, *args): pass
+                def set_width(self, *args): pass
+                def set_rates(self, *args): pass
                 def render(self, *args, **kwargs): pass
                 def close(self): pass
             class Splash:
@@ -77,15 +81,15 @@ class RealGamepadBridgeTest(unittest.TestCase):
             arguments=['bridge.py','--gamepad','--input-mode','actions','--deadzone','0','--smoothing','0']
             with patch.object(sys,'argv',arguments), patch.dict(sys.modules, {'vgamepad':fake_pad_api}), \
                  patch.object(openvr,'init',return_value=System()), patch.object(openvr,'shutdown'), \
-                 patch('builtins.input',return_value=''), patch.object(bridge,'calibrate',side_effect=calibrate), \
-                 patch.object(bridge,'calibration_trigger_released',return_value=True), \
-                 patch.object(bridge,'calibration_trigger_pressed',return_value=True), \
+                 patch.object(bridge,'spawn_pose',side_effect=spawn_pose), \
                  patch.object(action_input,'ActionInput',Actions), patch.object(overlay,'Overlay',Overlay), \
-                 patch.object(overlay,'Splash',Splash), \
-                 patch.object(bridge.time,'sleep',side_effect=capture):
+                 patch.object(hand_markers,'HandMarkers',return_value=MagicMock()), \
+                 patch.object(overlay,'Splash',Splash), patch.object(overlay,'SPLASH_SECONDS',0), \
+                 patch.object(bridge.pacing.FramePacer,'wait',lambda self: capture(self.interval)):
                 self.assertEqual(bridge.main(),0)
             self.assertEqual(len(samples),2)
-            self.assertAlmostEqual(samples[1]['steering'],.5,delta=.03)
+            # The default XInput output reverses the bridge's steering sign.
+            self.assertAlmostEqual(samples[1]['steering'],-.5,delta=.03)
             self.assertAlmostEqual(samples[1]['throttle'],.75,delta=.02)
             self.assertAlmostEqual(samples[1]['brake'],.25,delta=.02)
             self.assertIn('A',samples[1]['buttons'])
