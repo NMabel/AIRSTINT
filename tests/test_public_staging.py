@@ -46,7 +46,7 @@ class PublicStagingTests(unittest.TestCase):
         self.assertIn('did not stage', result.stderr)
         subprocess.run([GIT, 'add', '-f', ASSET.as_posix()], cwd=self.checkout, check=True)
         result = self.verify()
-        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.returncode, 0, result.stdout + '\n' + result.stderr)
 
 
 if __name__ == '__main__':
