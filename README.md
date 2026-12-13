@@ -7,6 +7,15 @@
 <p align="center"><em>Your hands are the wheel.</em></p>
 
 <p align="center">
+  <a href="https://github.com/NMabel/AIRSTINT/releases/tag/v0.9.1"><img src="https://img.shields.io/badge/status-beta-E8A838?style=for-the-badge" alt="Status: beta"></a>
+  <a href="#compatibility-and-current-limits"><img src="https://img.shields.io/badge/platform-Windows-0078D4?style=for-the-badge" alt="Platform: Windows"></a>
+  <a href="#compatibility-and-current-limits"><img src="https://img.shields.io/badge/VR-SteamVR-536A7B?style=for-the-badge" alt="VR: SteamVR"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-238636?style=for-the-badge" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/NMabel/AIRSTINT/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/NMabel/AIRSTINT/ci.yml?branch=main&amp;style=for-the-badge&amp;label=tests" alt="Public CI test status"></a>
+  <a href="https://ko-fi.com/nmabel"><img src="https://img.shields.io/badge/Ko--fi-support-AF5060?style=for-the-badge" alt="Support AIRSTINT on Ko-fi"></a>
+</p>
+
+<p align="center">
   Turn your VR controllers into a virtual racing wheel.<br>
   Reach out, take the wheel, and drive with your hands in SteamVR.
 </p>
