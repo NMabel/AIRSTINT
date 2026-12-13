@@ -22,7 +22,7 @@ Get-ChildItem -LiteralPath $src -Recurse -File -Force | ForEach-Object {
     Copy-Item -LiteralPath $_.FullName -Destination $dest
 }
 # the tests and the screenshots the README shows are kept; branding the app needs at runtime is under assets\branding
-foreach ($f in 'LICENSE','CONTRIBUTING.md','THIRD-PARTY-NOTICES.md','CHANGELOG.md','README.md','steamvr\actions.json','steamvr\virtual-cockpit.vrmanifest','installer\Install-AIRSTINT-Wheel.cmd','scripts\build\release.ps1') {
+foreach ($f in 'LICENSE','CONTRIBUTING.md','THIRD-PARTY-NOTICES.md','CHANGELOG.md','README.md','steamvr\actions.json','steamvr\virtual-cockpit.vrmanifest','installer\Install-AIRSTINT-Wheel.cmd','scripts\build\release.ps1','assets\branding\airstint\startup-obsidian-120.zip') {
     if (-not (Test-Path -LiteralPath (Join-Path $Target $f))) { throw "$f is missing from $Target." }
 }
 Write-Host "Copied to $Target. Review it, then:  git init -b main; git add .; git commit -m 'AIRSTINT 0.9.0'"

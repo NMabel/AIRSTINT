@@ -48,6 +48,7 @@ try {
     if ($LASTEXITCODE -ge 8) { throw 'Could not copy the public snapshot.' }
     & git add -A
     if ($LASTEXITCODE -ne 0) { throw 'Could not stage public files.' }
+    & (Join-Path $PSScriptRoot 'verify-public-staging.ps1') -Snapshot $snapshot -Checkout $checkout
     & git diff --cached --check
     if ($LASTEXITCODE -ne 0) { throw 'Public diff has whitespace errors.' }
     & git diff --cached --quiet

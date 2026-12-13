@@ -14,6 +14,8 @@ hidmaestro-probe/dotnet/
 hidmaestro-probe/release/
 hidmaestro-probe/dotnet-install.ps1
 *.zip
+# Runtime animation is required by the app and its tests, including public source checkouts.
+!assets/branding/airstint/startup-obsidian-120.zip
 
 # Logs and captures (large, machine-specific)
 *.log
