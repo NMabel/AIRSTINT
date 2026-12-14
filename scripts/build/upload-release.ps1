@@ -2,25 +2,67 @@ param(
     [ValidateSet('Package','Prerelease','Release')][string]$Mode,
     [string]$Tag,
     [string]$NotesPath,
-    [switch]$ConfirmUpload
+    [switch]$ConfirmUpload,
+    [switch]$ReplaceExisting
 )
 $ErrorActionPreference = 'Stop'
+function Select-MenuItem([string]$Title, [string[]]$Items) {
+    if (-not $Items.Count) { throw 'No choices are available.' }
+    Write-Host "`n$Title" -ForegroundColor Cyan
+    if ([Console]::IsInputRedirected -or [Console]::IsOutputRedirected) {
+        for ($i = 0; $i -lt $Items.Count; $i++) { Write-Host "  $($i + 1). $($Items[$i])" }
+        do { $choice = Read-Host "Choose 1-$($Items.Count)"; $number = 0 } while (-not [int]::TryParse($choice, [ref]$number) -or $number -lt 1 -or $number -gt $Items.Count)
+        return ($number - 1)
+    }
+    Write-Host '  Use the arrow keys and Enter. Press Esc to cancel.' -ForegroundColor DarkGray
+    $selected = 0
+    $visible = [Math]::Min(8, $Items.Count)
+    # Reserve the rows first: if the console is at the bottom, this scrolls it
+    # before we record the coordinates used for every subsequent redraw.
+    for ($i = 0; $i -lt $visible; $i++) { [Console]::WriteLine() }
+    $start = [Console]::CursorTop - $visible
+    do {
+        $first = [Math]::Min([Math]::Max(0, $selected - $visible + 1), $Items.Count - $visible)
+        for ($i = $first; $i -lt ($first + $visible); $i++) {
+            [Console]::SetCursorPosition(0, $start + $i - $first)
+            $prefix = if ($i -eq $selected) { ' > ' } else { '   ' }
+            $line = $prefix + $Items[$i]
+            $width = [Math]::Max(1, [Console]::BufferWidth - 1)
+            if ($line.Length -gt $width) { $line = $line.Substring(0, $width) }
+            if ($i -eq $selected) { Write-Host $line.PadRight($width) -ForegroundColor Cyan -NoNewline } else { Write-Host $line.PadRight($width) -NoNewline }
+        }
+        $key = [Console]::ReadKey($true).Key
+        if ($key -eq 'UpArrow') { $selected = ($selected - 1 + $Items.Count) % $Items.Count }
+        if ($key -eq 'DownArrow') { $selected = ($selected + 1) % $Items.Count }
+        if ($key -eq 'Escape') { throw 'Upload cancelled.' }
+    } until ($key -eq 'Enter')
+    [Console]::SetCursorPosition(0, $start + $visible)
+    return $selected
+}
 $project = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 Set-Location -LiteralPath $project
 if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) is required.' }
 & gh auth status
 if ($LASTEXITCODE -ne 0) { throw 'GitHub authentication failed.' }
 if (-not $Mode) {
-    Write-Host '1. Upload the ZIP to an existing release'
-    Write-Host '2. Create a pre-release'
-    Write-Host '3. Create a full release'
-    $selection = Read-Host 'Choose 1, 2 or 3'
-    $Mode = switch ($selection) { '1' { 'Package' } '2' { 'Prerelease' } '3' { 'Release' } default { throw 'Invalid choice.' } }
+    $selection = Select-MenuItem 'What would you like to do?' @('Upload the ZIP to an existing release', 'Create a pre-release', 'Create a full release')
+    $Mode = @('Package', 'Prerelease', 'Release')[$selection]
 }
 $match = Select-String -LiteralPath (Join-Path $project 'src\launcher.py') -Pattern "^VERSION = '([^']+)'"
 if (-not $match) { throw 'Version not found.' }
 $version = $match.Matches[0].Groups[1].Value
-if (-not $Tag) { $Tag = Read-Host "GitHub release tag (for example v$version)" }
+if (-not $Tag -and $Mode -eq 'Package') {
+    $json = & gh release list --repo NMabel/AIRSTINT --limit 100 --json tagName,name,isPrerelease,isDraft
+    if ($LASTEXITCODE -ne 0) { throw 'Could not load releases from GitHub.' }
+    $releases = @($json | ConvertFrom-Json)
+    if (-not $releases.Count) { throw 'No existing releases found. Choose to create a release instead.' }
+    $labels = @($releases | ForEach-Object {
+        $kind = if ($_.isDraft) { 'Draft' } elseif ($_.isPrerelease) { 'Pre-release' } else { 'Release' }
+        "$($_.tagName)  |  $kind  |  $($_.name)"
+    })
+    $Tag = $releases[(Select-MenuItem 'Choose an existing GitHub release' $labels)].tagName
+}
+if (-not $Tag) { $Tag = Read-Host "New GitHub release tag (for example v$version)" }
 if ($Tag -notmatch '^v?[A-Za-z0-9][A-Za-z0-9._-]*$') { throw 'Invalid release tag.' }
 $zip = Join-Path $project ".build\release\AIRSTINT-$version.zip"
 $shaFile = "$zip.sha256"
@@ -50,12 +92,34 @@ if ($NotesPath) {
 Write-Host "Repository: NMabel/AIRSTINT; action: $Mode; tag: $Tag"
 Write-Host "ZIP: $zip; SHA-256: $hash"
 if ($NotesPath) { Write-Host "Markdown: $NotesPath" }
+$replace = $false
+if ($Mode -eq 'Package') {
+    $existingJson = & gh release view $Tag --repo NMabel/AIRSTINT --json assets
+    if ($LASTEXITCODE -ne 0) { throw 'Could not inspect existing release assets.' }
+    $existing = $existingJson | ConvertFrom-Json
+    $namesToUpload = @([IO.Path]::GetFileName($zip), [IO.Path]::GetFileName($shaFile))
+    $conflicts = @($existing.assets | Where-Object { $_.name -in $namesToUpload })
+    if ($conflicts.Count) {
+        Write-Host "`nThese assets already exist and must be replaced:" -ForegroundColor Yellow
+        $conflicts | ForEach-Object { Write-Host "  $($_.name)" }
+        Write-Host 'GitHub removes the old assets before uploading replacements. A failed upload may leave them missing.' -ForegroundColor Yellow
+        if (-not $ReplaceExisting) {
+            if ($ConfirmUpload) { throw 'Existing assets require explicit -ReplaceExisting authorization.' }
+            $choice = Select-MenuItem 'Replace the existing assets?' @('No, cancel upload', 'Yes, replace the listed assets')
+            if ($choice -ne 1) { throw 'Upload cancelled; existing assets were not changed.' }
+        }
+        $replace = $true
+        Write-Host 'Check the release notes after uploading: their checksum text is not updated automatically.' -ForegroundColor Yellow
+    }
+}
 if (-not $ConfirmUpload) {
     $answer = Read-Host 'Type UPLOAD to publish these files'
     if ($answer -cne 'UPLOAD') { throw 'Upload cancelled.' }
 }
 if ($Mode -eq 'Package') {
-    & gh release upload $Tag $zip $shaFile --repo NMabel/AIRSTINT
+    $uploadArgs = @('release', 'upload', $Tag, $zip, $shaFile, '--repo', 'NMabel/AIRSTINT')
+    if ($replace) { $uploadArgs += '--clobber' }
+    & gh @uploadArgs
 } else {
     $argsList = @('release','create',$Tag,$zip,$shaFile,'--repo','NMabel/AIRSTINT','--title',"AIRSTINT $Tag")
     if ($Mode -eq 'Prerelease') { $argsList += '--prerelease' }

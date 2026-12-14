@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.2 (beta)
+
+- Added the new AIRSTINT built-in wheel design; the original remains available as Legacy in the Wheel page.
+- Improved the release tools with an interactive release selector, clearer publishing confirmation and an explicit choice before replacing existing release assets.
+
 ## 0.9.1 (beta)
 
 - The headset panel is now the same page as the desktop window: the same design, layout and animations, shown in the SteamVR dashboard at 16:9. It only draws while the dashboard is open. The headset keeps its own start-up animation.

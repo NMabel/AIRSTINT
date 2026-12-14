@@ -55,12 +55,22 @@ try {
     & git diff --cached --quiet
     if ($LASTEXITCODE -eq 0) { Write-Host 'Public repository already matches the snapshot.'; exit 0 }
     if ($LASTEXITCODE -ne 1) { throw 'Could not inspect the public diff.' }
+    Write-Host "`n=== Public update review ===" -ForegroundColor Cyan
     Write-Host "Source commit: $head"
-    Write-Host "Review the complete staged diff in: $checkout"
-    & git diff --cached --stat
-    & git diff --cached
-    $answer = Read-Host 'Type PUBLISH to approve this exact public commit and push it to NMabel/AIRSTINT main'
-    if ($answer -cne 'PUBLISH') { throw "Not published. Review copy remains at $checkout" }
+    Write-Host "Destination: NMabel/AIRSTINT (main)"
+    Write-Host "Review copy: $checkout"
+    & git --no-pager diff --cached --stat
+    if ($LASTEXITCODE -ne 0) { throw 'Could not show the public change summary.' }
+    $diffFile = Join-Path $work 'public-changes.diff'
+    Write-Host "`nFull changes (also saved to $diffFile):" -ForegroundColor Cyan
+    & git --no-pager diff --cached --no-color | Tee-Object -FilePath $diffFile
+    if ($LASTEXITCODE -ne 0) { throw 'Could not show the public changes.' }
+    Write-Host "`n=== Ready to publish ===" -ForegroundColor Cyan
+    Write-Host 'This pushes source to the public repository. It does not upload a release or ZIP.'
+    do {
+        $answer = (Read-Host 'Would you like to publish it now? [y/n]').Trim().ToLowerInvariant()
+    } while ($answer -notin @('y', 'n'))
+    if ($answer -eq 'n') { Write-Host "Publication cancelled. Review copy remains at $checkout"; exit 2 }
     & git commit -m "AIRSTINT public update" -m "Source commit: $head"
     if ($LASTEXITCODE -ne 0) { throw 'Public commit failed.' }
     & git push origin HEAD:main

@@ -5,6 +5,6 @@ setlocal
 set "PSModulePath=%SystemRoot%\system32\WindowsPowerShell\v1.0\Modules;%ProgramFiles%\WindowsPowerShell\Modules;%USERPROFILE%\Documents\WindowsPowerShell\Modules"
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0publish-public.ps1"
 set "RESULT=%ERRORLEVEL%"
-if not "%RESULT%"=="0" (echo Public update stopped. Exit code %RESULT%.) else (echo Public update completed.)
+if "%RESULT%"=="2" (echo Public update cancelled.) else if not "%RESULT%"=="0" (echo Public update stopped. Exit code %RESULT%.) else (echo Public update completed.)
 pause
 exit /b %RESULT%

@@ -34,7 +34,7 @@ APP_LOG = BASE / 'airstint-app.log'    # the window's own messages and crashes, 
 ISSUES_URL = 'https://github.com/NMabel/AIRSTINT/issues/new'   # a new bug report on GitHub; fixed here, never taken from the page
 DIAG_FILE = BASE / 'airstint-diagnostics.txt'                  # the anonymous report, saved so the person can read exactly what it says
 SUPPORT_URL = 'https://ko-fi.com/nmabel'   # the Ko-fi page behind the Support button; fixed here, never taken from the page
-VERSION = '0.9.1'                 # the release number: shown in the log's first line, the release notes and the zip's name
+VERSION = '0.9.2'                 # the release number: shown in the log's first line, the release notes and the zip's name
 
 def rotate_log(limit=3_000_000, path=None):
     """Keeps a log from growing for ever: past `limit` bytes the old one becomes <name>.1 (one older copy is kept)."""
