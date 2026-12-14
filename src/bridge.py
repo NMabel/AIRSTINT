@@ -222,6 +222,7 @@ def main():
     parser.add_argument('--curve-points', default='0.333,0.333,0.667,0.667')
     parser.add_argument('--status-style', choices=panel_ui.CHOICES['status_style'], default='colour')
     parser.add_argument('--desktop-text', choices=panel_ui.CHOICES['desktop_text'], default='normal')
+    parser.add_argument('--wheel-style', choices=panel_ui.CHOICES['wheel_style'], default='airstint')
     parser.add_argument('--wheel-inertia', type=float, default=100.)
     parser.add_argument('--mode', choices=('hold', 'toggle'), default='hold')
     parser.add_argument('--button-map', default='{}', help='JSON: which wheel/gamepad button each SteamVR action sends')
@@ -372,7 +373,7 @@ def main():
         placement, was_placing = Placement(), False
         # Everything the panel shows or changes lives in this one dict. The desktop window reads it
         # back through telemetry, so both places always agree.
-        panel = {'mode': steering.mode, 'steering_range': steering.range, 'deadzone': steering.deadzone,
+        panel = {'wheel_style': args.wheel_style, 'mode': steering.mode, 'steering_range': steering.range, 'deadzone': steering.deadzone,
                  'smoothing': steering.smoothing, 'swap_pedals': swap_pedals, 'wheel_visible': visible,
                  'wheel_width': args.wheel_width, 'wheel_opacity': args.wheel_opacity,
                  'offset_x': args.offset_x, 'offset_y': args.offset_y, 'offset_z': args.offset_z, 'tilt': args.tilt, 'yaw': args.yaw,

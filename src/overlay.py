@@ -5,7 +5,7 @@ import sys
 import math
 import time
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
-from wheel_mesh import render_wheel
+import builtin_wheels
 import pacing
 import brand_art
 
@@ -21,8 +21,8 @@ def font(size):
     try: return ImageFont.truetype('arial.ttf', size)
     except OSError: return ImageFont.load_default()
 
-def wheel_image(angle):
-    return render_wheel(angle, SIZE)
+def wheel_image(angle, style='airstint'):
+    return builtin_wheels.render(style, angle, SIZE)
 
 def dashboard_icon_image():
     """Use the approved driver badge for the SteamVR dashboard tab."""
@@ -281,6 +281,7 @@ class Overlay:
         self.wheel_picture = None       # the user's own wheel (RGBA) or None for the built-in one
         self.angle = 0.0
         self.last_wheel = None
+        self.wheel_style = None
         self.recenter_notice = None
         self.recenter_lamps = 0
         self.recenter_notice_failed = False
@@ -357,9 +358,13 @@ class Overlay:
 
         view: {'s': settings, ...} from the bridge; only the wheel's visibility is read here."""
         visible = bool(view['s'].get('wheel_visible', True))
+        style = view['s'].get('wheel_style', 'airstint')
+        if style != self.wheel_style:
+            self.wheel_style = style
+            self.last_wheel = None
         if visible and self.wheel_gate.due():
             if self.last_wheel is None:
-                self.upload(self.wheel, self.wheel_picture if self.wheel_picture is not None else wheel_image(0))
+                self.upload(self.wheel, self.wheel_picture if self.wheel_picture is not None else wheel_image(0, style))
                 self.last_wheel = 0
             if abs(angle - self.angle) >= WHEEL_ANGLE_EPSILON:
                 self.apply_transform(angle)

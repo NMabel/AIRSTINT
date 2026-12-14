@@ -50,7 +50,7 @@ DASHBOARD_KEYS = panel_ui.SETTING_KEYS
 
 GAMEPAD_TESTER_URL = 'https://hardwaretester.com/gamepad'      # reads the wheel through the browser's gamepad support, with every axis and hat
 
-DEFAULTS = {'wheel_visible': True, 'input_mode': 'actions', 'mode': 'hold', 'gamepad': False, 'wheel_output': False, 'swap_pedals': False,
+DEFAULTS = {'wheel_style': 'airstint', 'wheel_visible': True, 'input_mode': 'actions', 'mode': 'hold', 'gamepad': False, 'wheel_output': False, 'swap_pedals': False,
             'steering_range': 90.0, 'deadzone': .03, 'smoothing': .25, 'ffb_strength': .25, 'spawn_distance': .55, 'spawn_drop': .35,
             'wheel_width': .52, 'wheel_opacity': 1.0, 'offset_x': 0.0, 'offset_y': 0.0, 'offset_z': 0.0, 'tilt': 0.0, 'yaw': 0.0,
             'wheel_dynamics': True, 'resistance_strength': .35, 'wheel_damping': 8., 'reverse_force': False,
@@ -149,7 +149,7 @@ def validate(values):
     for key in ('wheel_rate','panel_rate','desktop_rate'):
         s[key] = s.get(key, 'full')
         if s[key] not in ('full','30'): raise ValueError('Refresh rate must be full or 30')
-    for key in ('status_style', 'desktop_text'):
+    for key in ('status_style', 'desktop_text', 'wheel_style'):
         s[key] = s.get(key, DEFAULTS[key])
         if s[key] not in panel_ui.CHOICES[key]:
             raise ValueError(f'Invalid display setting {key}')
@@ -246,6 +246,7 @@ def command(settings, stop_file, telemetry_port=None, telemetry_token=None, whee
     args.extend(['--button-map', json_argument('button-map', settings.get('button_map', {}))])
     args.extend(['--input-profiles', json_argument('input-profiles', settings.get('input_profiles', {}))])
     args.extend(['--wheel-shading', settings.get('wheel_shading', 'lit')])
+    args.extend(['--wheel-style', settings.get('wheel_style', 'airstint')])
     if settings.get('wheel_model'):
         args.extend(['--wheel-model', settings['wheel_model'], '--model-axis', settings.get('model_axis', 'auto'),
                      '--model-roll', str(settings.get('model_roll', 0.)), '--model-scale', str(settings.get('model_scale', 100.))])

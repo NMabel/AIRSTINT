@@ -22,6 +22,7 @@ try {
         --collect-all openvr --collect-all vgamepad --collect-all moderngl --collect-all glcontext --collect-all webview `
         --add-data "$(Join-Path $project 'web');web" `
         --add-data "$(Join-Path $project 'assets\branding\airstint');assets/branding/airstint" `
+        --add-data "$(Join-Path $project 'assets\wheels');assets/wheels" `
         --add-data "$(Join-Path $project 'assets\fonts');assets/fonts" `
         --icon (Join-Path $project 'assets\branding\airstint\app.ico') `
         --distpath (Join-Path $build 'dist') --workpath (Join-Path $build 'work') `

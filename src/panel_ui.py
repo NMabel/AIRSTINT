@@ -26,7 +26,7 @@ PAGES = ('drive', 'wheel', 'feel', 'buttons', 'setup')
 
 # Everything the panel can read or change. The bridge keeps this dict while controls run and
 # the desktop launcher keeps it in settings.json, so both always show the same numbers.
-SETTING_KEYS = ('mode', 'steering_range', 'deadzone', 'smoothing', 'swap_pedals', 'wheel_visible',
+SETTING_KEYS = ('wheel_style', 'mode', 'steering_range', 'deadzone', 'smoothing', 'swap_pedals', 'wheel_visible',
                 'wheel_width', 'wheel_opacity', 'offset_x', 'offset_y', 'offset_z', 'tilt', 'yaw',
                 'wheel_dynamics', 'resistance_strength', 'wheel_damping', 'ffb_strength',
                 'reverse_force', 'held_response', 'wheel_inertia', 'steer_curve', 'curve_points',
@@ -51,6 +51,7 @@ DESKTOP_ONLY_KEYS = ('wheel_model',)
 BOOL_KEYS = ('swap_pedals', 'wheel_visible', 'wheel_dynamics', 'reverse_force',
              'wheel_output', 'gamepad', 'model_flip', 'wheel_3d', 'model_on', 'game_rev', 'rev_lights', 'visual_linear', 'hand_markers', 'intro')
 CHOICES = {
+    'wheel_style': ('airstint', 'legacy'),
     'mode': ('hold', 'toggle'),
     'held_response': ('Direct hands', 'Game resistance'),
     'steer_curve': ('linear', 'soft', 'sharp', 'custom'),   # how the hands' position becomes the game's (controls.CURVES; custom uses curve_points)

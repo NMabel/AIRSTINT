@@ -20,7 +20,7 @@ import rig as rig_module
 import ui_shared
 
 # every setting a page shows (the profile store and the model path are handled separately)
-SETTING_KEYS = ('mode', 'steering_range', 'deadzone', 'smoothing', 'swap_pedals', 'wheel_visible', 'wheel_width', 'wheel_opacity', 'offset_x',
+SETTING_KEYS = ('wheel_style', 'mode', 'steering_range', 'deadzone', 'smoothing', 'swap_pedals', 'wheel_visible', 'wheel_width', 'wheel_opacity', 'offset_x',
                 'offset_y', 'offset_z', 'tilt', 'yaw', 'wheel_dynamics', 'resistance_strength', 'wheel_damping', 'ffb_strength', 'reverse_force',
                 'held_response', 'wheel_inertia', 'steer_curve', 'curve_points', 'spawn_distance', 'spawn_drop', 'input_mode', 'wheel_output', 'gamepad',
                 'wheel_rate', 'panel_rate', 'desktop_rate', 'status_style', 'desktop_text', 'model_axis', 'model_flip', 'model_roll', 'wheel_3d',
@@ -122,14 +122,15 @@ def wheel_view(model, assets):
     rig_controls = (model.get('model_rig') or {}).get('controls', ())
     leds = sum(1 for c in rig_controls if c.get('kind') == 'rev_led')
     near = [] if leds or not custom or model.get('model_fitted') is None else rig_module.light_candidates(model['model_fitted'], model.get('model_rig'))
-    if not custom and 'builtin-wheel.png' not in assets:
-        from wheel_mesh import render_wheel
-        assets['builtin-wheel.png'] = ('builtin', png(render_wheel(0, 540).convert('RGBA')))
+    style = s.get('wheel_style', 'airstint')
+    if not custom and assets.get('builtin-wheel.png', (None, None))[0] != style:
+        from builtin_wheels import render
+        assets['builtin-wheel.png'] = (style, png(render(style, 0, 540)))
     if custom:
         key = f'model-{rev}'
         if assets.get('model.png', (None, None))[0] != key:
             assets['model.png'] = (key, png(preview.convert('RGBA')))
-    return {'custom': custom, 'title': str(title), 'detail': str(detail), 'bad': bool(bad), 'controls': int(model.get('model_controls') or 0),
+    return {'style': style, 'custom': custom, 'title': str(title), 'detail': str(detail), 'bad': bool(bad), 'controls': int(model.get('model_controls') or 0),
             'size_cm': round(float(size) * 100) if size else None, 'width_cm': round(float(s['wheel_width']) * 100),
             'x': round(float(s['offset_x']) * 100), 'y': round(float(s['offset_y']) * 100), 'z': round(float(s['offset_z']) * 100),
             'can_reset': custom or bool(bad) or bool(path), 'parts': parts, 'rev': rev,

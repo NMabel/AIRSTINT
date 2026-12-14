@@ -6,7 +6,8 @@ Set-Location -LiteralPath $project
 foreach ($cmd in @('git','gh','tar','robocopy')) {
     if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "$cmd is required." }
 }
-if (@(& git status --porcelain --untracked-files=all).Count -ne 0) { throw 'Commit or set aside all tracked and untracked changes before publishing.' }
+# The generated diagnostics report is private and never enters the public snapshot.
+if (@(& git status --porcelain --untracked-files=all -- . ':(exclude)airstint-diagnostics.txt').Count -ne 0) { throw 'Commit or set aside all tracked and untracked changes before publishing (the private diagnostics report is exempt).' }
 & gh auth status
 if ($LASTEXITCODE -ne 0) { throw 'GitHub CLI authentication failed.' }
 $python = Join-Path $project '.build\venv\Scripts\python.exe'

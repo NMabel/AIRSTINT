@@ -66,7 +66,7 @@
     $('#vpCta').hidden = !!w.custom;
     $('#loadModel').hidden = !w.custom;
     $('#vpLoading').hidden = st !== 'loading';
-    const picture = w.custom ? `img/model.png?k=${w.rev}` : 'img/builtin-wheel.png';
+    const picture = w.custom ? `img/model.png?k=${w.rev}` : `img/builtin-wheel.png?style=${encodeURIComponent(w.style)}`;
     if (!show3d && picture && flatImg.getAttribute('src') !== picture) flatImg.setAttribute('src', picture);
     $('#vpTip').hidden = !w.custom;
     setText($('#vpTip'), show3d ? 'Drag to turn · click, then scroll to zoom · click a part' : !w.custom ? '' : st === 'loading' ? 'Loading your model...' : w.glb ? '3D view unavailable here · showing the picture' : 'A picture of your model · 3D view needs a .glb');
